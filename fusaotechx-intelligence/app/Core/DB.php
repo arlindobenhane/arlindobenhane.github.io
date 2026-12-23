@@ -31,13 +31,36 @@ final class DB
 
     public static function pdo(): PDO
     {
-        return self::$pdo ??= self::connect(config('app.db'));
+        // Os alojamentos partilhados recusam ligações por instantes quando há muitos pedidos ao mesmo tempo.
+        for ($i = 0; self::$pdo === null; $i++) {
+            try {
+                self::$pdo = self::connect(config('app.db'));
+            } catch (\PDOException $e) {
+                if ($i >= 4 || in_array((int) $e->getCode(), [1044, 1045, 1049], true)) {
+                    throw $e;
+                }
+                usleep(200000 * (2 ** $i) + random_int(0, 150000));
+            }
+        }
+        return self::$pdo;
     }
 
     public static function q(string $sql, array $params = []): PDOStatement
     {
-        $st = self::pdo()->prepare($sql);
-        $st->execute(array_map(static fn ($v) => is_bool($v) ? (int) $v : $v, $params));
+        $params = array_map(static fn ($v) => is_bool($v) ? (int) $v : $v, $params);
+        $inTransaction = self::pdo()->inTransaction();
+        try {
+            $st = self::pdo()->prepare($sql);
+            $st->execute($params);
+        } catch (\PDOException $e) {
+            // 2006: o servidor fechou a ligação parada durante uma consulta externa longa. O comando não chegou a correr.
+            if (($e->errorInfo[1] ?? 0) !== 2006 || $inTransaction) {
+                throw $e;
+            }
+            self::$pdo = null;
+            $st = self::pdo()->prepare($sql);
+            $st->execute($params);
+        }
         return $st;
     }
 

@@ -21,6 +21,16 @@ final class ModuleController
         return $this->render($slug);
     }
 
+    /** Ferramentas de código aberto integradas, com licença e origem, e diretório de ferramentas externas. */
+    public function tools(): string
+    {
+        $bases = [];
+        foreach (['nomes-whatsmyname', 'nomes-sherlock-maigret', 'tecnologias', 'firewalls', 'bibliotecas', 'segredos'] as $f) {
+            $bases[$f] = count(\App\Services\OpenData::load($f));
+        }
+        return View::page('tools', ['title' => 'Ferramentas', 'nav' => 'tools', 't' => config('tools'), 'bases' => $bases, 'dir' => \App\Services\OpenData::load('diretorio'), 'scripts' => ['js/investigation.js', 'js/tools.js']]);
+    }
+
     private function render(string $slug): string
     {
         $m = config("modules.$slug") ?? throw new HttpException(404, 'Módulo não encontrado.');
@@ -46,7 +56,7 @@ final class ModuleController
         [$g, $v] = explode('.', $collector, 2);
         $slug = match (true) {
             in_array($v, ['urlhaus', 'threatfox', 'bazaar'], true) => 'abusech',
-            $g === 'threat' && $v !== 'openphish', in_array($v, ['youtube', 'reddit'], true) => $v,
+            config("integrations.$v") !== null && in_array($g, ['threat', 'username'], true) => $v,
             default => null,
         };
         if ($g === 'web' && $v !== 'links') {

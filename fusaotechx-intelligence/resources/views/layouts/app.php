@@ -8,7 +8,7 @@ $menu = [
     [['overview', '', 'Visão geral', 'bi-grid-1x2', true], ['new', 'investigations/new', 'Nova investigação', 'bi-plus-lg', $w], ['investigations', 'investigations', 'As minhas investigações', 'bi-folder2-open', true], ['search', 'search', 'Pesquisa OSINT', 'bi-search', $w]],
     [['image', 'module/image', 'Análise de imagens', 'bi-image', $w], ['email', 'module/email', 'Análise de emails', 'bi-envelope', $w], ['phone', 'module/phone', 'Análise de telefones', 'bi-telephone', $w], ['domain', 'module/domain', 'Análise de domínios', 'bi-globe2', $w], ['ip', 'module/ip', 'Análise de IPs', 'bi-hdd-network', $w], ['social', 'module/social', 'Análise de redes sociais', 'bi-people', $w], ['threat', 'module/threat', 'Análise de ameaças', 'bi-shield-exclamation', $w]],
     [['evidence', 'evidence', 'Evidências digitais', 'bi-archive', true], ['graph', 'graph', 'Grafo de relações', 'bi-share', true], ['assistant', 'assistant', 'Assistente de análise', 'bi-list-check', true], ['reports', 'reports', 'Relatórios', 'bi-file-earmark-pdf', true]],
-    [['integrations', 'integrations', 'Integrações', 'bi-plug', $adm], ['settings', 'settings', 'Definições', 'bi-gear', true], ['audit', 'audit', 'Registo de auditoria', 'bi-journal-text', $adm]],
+    [['tools', 'tools', 'Ferramentas', 'bi-tools', true], ['integrations', 'integrations', 'Integrações', 'bi-plug', $adm], ['settings', 'settings', 'Definições', 'bi-gear', true], ['audit', 'audit', 'Registo de auditoria', 'bi-journal-text', $adm]],
 ];
 ?>
 <!DOCTYPE html>

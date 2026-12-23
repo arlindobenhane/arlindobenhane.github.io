@@ -29,6 +29,7 @@ return [
 
     ['GET', '/search', [Mod::class, 'search'], $write],
     ['GET', '/module/{slug}', [Mod::class, 'show'], $write],
+    ['GET', '/tools', [Mod::class, 'tools']],
     ['GET', '/evidence', [Ev::class, 'index']],
     ['GET', '/evidence/{id}', [Ev::class, 'show']],
     ['POST', '/evidence/{id}/notes', [Ev::class, 'notes'], $write],

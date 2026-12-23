@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Engines;
 
-use App\Modules\{Document\DocumentRead, Domain\DomainArchive, Domain\DomainCt, Domain\DomainDns, Domain\DomainMail, Domain\DomainRdap, Domain\DomainTls, Email\EmailLookups, Image\ImageCollectors, Ip\IpLookups, Name\NameLookups, Name\SearchLinks, Name\WebSearch, Phone\PhoneParse, Social\PublicPosts, Threat\ThreatFeeds, Url\PageCollector, Username\ManualProfiles, Username\PlatformProfile, Username\RedditProfile};
+use App\Modules\{Document\DocumentRead, Domain\DomainArchive, Domain\DomainCt, Domain\DomainDns, Domain\DomainMail, Domain\DomainRdap, Domain\DomainTls, Email\EmailLookups, Image\ImageCollectors, Ip\IpLookups, Name\NameLookups, Name\SearchLinks, Name\WebSearch, Phone\PhoneParse, Social\PublicPosts, Threat\ThreatFeeds, Tools\ContactTools, Tools\GithubTrail, Tools\Lookalikes, Tools\MailSecurity, Tools\Reputation, Tools\SiteContent, Tools\SiteScan, Tools\Subdomains, Tools\UrlDecoder, Url\PageCollector, Username\ManualProfiles, Username\PlatformProfile, Username\RedditProfile, Username\SiteCatalogue};
 
 /** Catálogo de coletores. Para acrescentar uma fonte: criar a classe, registá-la aqui e citá-la em config/rules.php. */
 final class CollectorRegistry
@@ -22,14 +22,18 @@ final class CollectorRegistry
             new DomainArchive('domain'), new DomainArchive('url'), new PageCollector(true), new PageCollector(false),
             new PhoneParse(), new RedditProfile(), new ManualProfiles(), new SearchLinks(),
             new PublicPosts('mastodon'), new PublicPosts('bluesky'), new DocumentRead(false), new DocumentRead(true),
+            new GithubTrail(true), new GithubTrail(false), new Lookalikes(), new MailSecurity(), new UrlDecoder(),
         ];
-        foreach ([IpLookups::class, EmailLookups::class, NameLookups::class, WebSearch::class, ThreatFeeds::class, ImageCollectors::class] as $class) {
+        foreach ([IpLookups::class, EmailLookups::class, NameLookups::class, WebSearch::class, ThreatFeeds::class, ImageCollectors::class, Subdomains::class, SiteScan::class, SiteContent::class, Reputation::class, ContactTools::class] as $class) {
             foreach (array_keys($class::VARIANTS) as $v) {
                 $list[] = new $class($v);
             }
         }
         foreach (array_keys(PlatformProfile::platforms()) as $p) {
             $list[] = new PlatformProfile($p);
+        }
+        for ($b = 1; $b <= SiteCatalogue::BATCHES; $b++) {
+            $list[] = new SiteCatalogue($b);
         }
         self::$all = [];
         foreach ($list as $c) {

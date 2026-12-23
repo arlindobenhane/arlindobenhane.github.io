@@ -41,6 +41,36 @@ class Dns
         return $this->doh($name, $type);
     }
 
+    /**
+     * Muitos nomes de uma vez, em paralelo, por DNS-over-HTTPS.
+     *
+     * @param string[] $names
+     * @return array<string,string[]|null> null = sem resposta; [] = não existe
+     */
+    public function bulk(array $names, string $type = 'A'): array
+    {
+        $code = ['A' => 1, 'CNAME' => 5, 'MX' => 15, 'SRV' => 33][$type];
+        $req = [];
+        foreach (array_unique($names) as $n) {
+            $req[$n] = ['https://dns.google/resolve?' . http_build_query(['name' => $n, 'type' => $type]), ['Accept' => 'application/dns-json']];
+        }
+        $out = [];
+        foreach ($this->http->multi($req, 6, 60_000, 40) as $n => $r) {
+            $j = $r && $r->status === 200 ? json_decode($r->body, true) : null;
+            if (!is_array($j) || !in_array($j['Status'] ?? 2, [0, 3], true)) {
+                $out[$n] = null;
+                continue;
+            }
+            $out[$n] = [];
+            foreach ($j['Answer'] ?? [] as $a) {
+                if (($a['type'] ?? 0) === $code) {
+                    $out[$n][] = strtolower(preg_replace('/\.$/', '', (string) $a['data']));
+                }
+            }
+        }
+        return $out;
+    }
+
     private function doh(string $name, string $type): array
     {
         $q = http_build_query(['name' => $name, 'type' => $type]);

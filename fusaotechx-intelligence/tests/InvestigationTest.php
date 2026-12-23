@@ -16,6 +16,7 @@ final class InvestigationTest extends TestCase
     protected function setUp(): void
     {
         DB::q('DELETE FROM source_cache');
+        array_map('unlink', glob(storage_path('cache/listas/*.txt')) ?: []);
         DB::q('DELETE FROM investigations');
         $this->user = self::user('investigator');
         self::login($this->user);
@@ -201,5 +202,39 @@ final class InvestigationTest extends TestCase
         DB::q("UPDATE audit_logs SET target = 'x' WHERE id = ?", [$mid]);
         self::assertSame($mid, Audit::verify());
         DB::q("UPDATE audit_logs SET target = 'b' WHERE id = ?", [$mid]);
+    }
+
+    public function testUsernameCatalogueMergesBatchesAndDropsSitesThatAcceptAnyName(): void
+    {
+        $sites = \App\Modules\Username\SiteCatalogue::sites();
+        $real = array_values(array_filter($sites, static fn ($s) => $s['k'] === 'par' && $s['ec'] === 200 && $s['c'] === 'Programação' && empty($s['r'])));
+        $routes = [];
+        foreach (array_slice($real, 0, 4) as $s) {
+            $routes[str_replace('{account}', 'mariatembe77', $s['u'])] = $s['es'][0];
+        }
+        $any = array_values(array_filter($sites, static fn ($s) => $s['k'] === 'codigo' && empty($s['r']) && str_ends_with($s['u'], '{account}')))[0];
+        $routes[str_replace('{account}', '', $any['u'])] = 'sempre igual';
+        $id = $this->run_([['username', 'mariatembe77']], new FakeClient($routes));
+        $f = DB::all("SELECT title, assertion, data FROM findings WHERE investigation_id = ? AND category = 'presenca'", [$id]);
+        self::assertCount(1, $f, json_encode($f));
+        self::assertSame('unverified', $f[0]['assertion']);
+        self::assertCount(4, json_decode($f[0]['data'], true)['ligacoes']);
+        self::assertStringNotContainsString(json_encode($any['n']), $f[0]['data']);
+    }
+
+    public function testOpenSourceToolsOnDomain(): void
+    {
+        $html = '<html><head><meta name="generator" content="WordPress 6.1"><script src="/js/jquery-1.8.0.min.js"></script><script src="/js/app.js"></script></head><body><a href="/contactos">Contactos</a></body></html>';
+        $id = $this->run_([['domain', 'example.org']], new FakeClient([
+            'https://example.org/js/app.js' => 'var k="AKIAQ3EGR7Z5XK2MNP4T"; fetch("/api/v1/clientes");', 'https://example.org/contactos' => 'Escreva para geral@example.org',
+            'https://example.org/robots.txt' => 404, 'https://example.org/sitemap.xml' => 404, 'https://example.org/' => $html,
+            'https://api.hackertarget.com/hostsearch/' => "vpn.example.org,93.184.215.14\nold.example.org,1.2.3.4",
+            'https://raw.githubusercontent.com/StevenBlack/' => "0.0.0.0 example.org\n",
+        ] + FakeClient::dns(['example.org|A' => ['93.184.215.14'], 'example.org|MX' => ['10 mx.example.org.'], 'vpn.example.org|A' => ['93.184.215.14'], 'example.net|A' => ['5.6.7.8']]) + self::domainRoutes()));
+        $t = implode("\n", self::titles($id));
+        foreach (['subdomínios de example.org', 'Proteção do correio: nota', 'Site construído com', '1 biblioteca com falhas', 'credencial no código público', '1 caminho interno', '1 email', 'Domínio numa lista de bloqueio', 'domínio parecido está em uso'] as $x) {
+            self::assertStringContainsString($x, $t);
+        }
+        self::assertStringNotContainsString('AKIAQ3EGR7Z5XK2MNP4T', implode('', DB::q('SELECT CONCAT(description, IFNULL(data, "")) FROM findings WHERE investigation_id = ?', [$id])->fetchAll(\PDO::FETCH_COLUMN)));
     }
 }

@@ -128,6 +128,72 @@ class SourceClient
         return $root . preg_replace('#[^/]*$#', '', $p['path'] ?? '/') . $rel;
     }
 
+    /**
+     * Muitos pedidos GET em paralelo a hosts escolhidos pela aplicação (catálogos e DNS), nunca a URLs do utilizador.
+     * Não segue redirecionamentos. Um pedido sem resposta devolve null.
+     *
+     * @param array<array-key,array{0:string,1?:array<string,string>}> $requests chave => [url, cabeçalhos]
+     * @return array<array-key,HttpResult|null>
+     */
+    public function multi(array $requests, int $timeout = 9, int $max = 600_000, int $parallel = 30): array
+    {
+        $this->allCached = false;
+        $out = array_fill_keys(array_keys($requests), null);
+        $queue = $requests;
+        $live = [];
+        $mh = curl_multi_init();
+        $proxy = (string) Config::env('OUTBOUND_PROXY');
+        do {
+            while ($queue && count($live) < $parallel) {
+                $key = array_key_first($queue);
+                [$url, $headers] = $queue[$key] + [1 => []];
+                unset($queue[$key]);
+                $state = (object) ['key' => $key, 'url' => $url, 'headers' => [], 'body' => ''];
+                $ch = curl_init($url);
+                curl_setopt_array($ch, [
+                    CURLOPT_HTTPHEADER => array_map(static fn ($k, $v) => "$k: $v", array_keys($headers), $headers),
+                    CURLOPT_USERAGENT => config('app.user_agent'),
+                    CURLOPT_CONNECTTIMEOUT => 5,
+                    CURLOPT_TIMEOUT => $timeout,
+                    CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                    CURLOPT_FOLLOWLOCATION => false,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_PROXY => $proxy,
+                    CURLOPT_HEADERFUNCTION => static function ($ch, $line) use ($state) {
+                        if (str_contains($line, ':')) {
+                            [$k, $v] = explode(':', $line, 2);
+                            $state->headers[strtolower(trim($k))] = trim($v);
+                        }
+                        return strlen($line);
+                    },
+                    CURLOPT_WRITEFUNCTION => static function ($ch, $chunk) use ($state, $max) {
+                        $state->body .= $chunk;
+                        return strlen($state->body) > $max ? 0 : strlen($chunk);
+                    },
+                ]);
+                curl_multi_add_handle($mh, $ch);
+                $live[spl_object_id($ch)] = [$ch, $state];
+            }
+            curl_multi_exec($mh, $running);
+            while ($info = curl_multi_info_read($mh)) {
+                [$ch, $state] = $live[spl_object_id($info['handle'])];
+                unset($live[spl_object_id($info['handle'])]);
+                $ip = (string) curl_getinfo($ch, CURLINFO_PRIMARY_IP);
+                $cut = $info['result'] === CURLE_WRITE_ERROR;
+                if (($info['result'] === CURLE_OK || $cut) && ($proxy !== '' || NetGuard::isPublicIp($ip))) {
+                    $out[$state->key] = new HttpResult((int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $state->headers, $state->body, $state->url);
+                }
+                curl_multi_remove_handle($mh, $ch);
+                curl_close($ch);
+            }
+            if ($live) {
+                curl_multi_select($mh, 0.5);
+            }
+        } while ($live || $queue);
+        curl_multi_close($mh);
+        return $out;
+    }
+
     /** Um único pedido, sem seguir redirecionamentos. Substituível nos testes. */
     protected function send(string $url, string $method, ?string $body, array $o): HttpResult
     {

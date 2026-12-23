@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Modules\Email;
 
 use App\Engines\{CollectContext, Collector, Rules};
-use App\Services\SourceException;
+use App\Services\{OpenData, SourceException};
 
 final class EmailLookups extends Collector
 {
@@ -27,7 +27,7 @@ final class EmailLookups extends Collector
     private function syntax(CollectContext $c, string $email, string $local, string $domain): void
     {
         $free = Rules::isFreeMail($domain);
-        $temp = in_array($domain, config('rules.disposable_mail'), true);
+        $temp = OpenData::isDisposableMail($domain);
         $role = in_array($local, ['info', 'geral', 'admin', 'contacto', 'contato', 'contact', 'suporte', 'support', 'vendas', 'sales', 'noreply', 'no-reply', 'rh', 'hr', 'marketing', 'webmaster', 'postmaster', 'abuse', 'secretaria'], true);
         $tag = str_contains($local, '+');
         $c->finding(['title' => 'Endereço com sintaxe válida', 'category' => 'validacao', 'assertion' => 'fact',

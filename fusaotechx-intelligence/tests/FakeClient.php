@@ -30,6 +30,17 @@ final class FakeClient extends SourceClient
         throw new SourceException(SourceException::UNAVAILABLE, 'Sem rede nos testes.');
     }
 
+    public function multi(array $requests, int $timeout = 9, int $max = 600_000, int $parallel = 30): array
+    {
+        return array_map(function ($r) {
+            try {
+                return $this->send($r[0], 'GET', null, []);
+            } catch (SourceException) {
+                return null;
+            }
+        }, $requests);
+    }
+
     /** Respostas DoH para um conjunto de registos: ['exemplo.org|A' => ['1.2.3.4']] */
     public static function dns(array $records): array
     {

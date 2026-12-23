@@ -37,6 +37,11 @@ Um perfil com o mesmo nome de utilizador **não prova** que pertence à mesma pe
 - **Evidências.** Cada uma tem identificador, fonte, datas, SHA-256, observações e histórico. *Verificar integridade* recalcula o hash.
 - **Relatórios.** O primeiro é automático. Gere outro depois de rever os resultados.
 
+## Ferramentas
+A página **Ferramentas** mostra as ferramentas de código aberto que a plataforma usa, as que ficaram de fora e porquê, e um diretório pesquisável de sites externos. As integradas correm sozinhas: basta criar a investigação.
+
+Na procura por nome de utilizador, "sem resposta conclusiva" quer dizer que o site bloqueou ou limitou o pedido. Não significa que o perfil não existe.
+
 ## Imagens
 
 São extraídos metadados, coordenadas, hashes, sinais de edição e características visuais. A plataforma **não reconhece objetos nem pessoas**: escreva o que observa nas observações da evidência.

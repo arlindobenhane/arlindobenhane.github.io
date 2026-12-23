@@ -37,6 +37,12 @@ Os testes apagam a base indicada e recusam nomes que não terminem em `_test`. N
 
 A plataforma consulta apenas informação pública ou APIs autorizadas. Não faz reconhecimento facial, não localiza pessoas por telefone, não acede a contas privadas e não contorna autenticação nem CAPTCHA. Em Moçambique, tenha em conta, entre outras, a Lei das Transações Eletrónicas (Lei n.º 3/2017) e o direito constitucional à reserva da vida privada. Confirme os requisitos legais aplicáveis a cada investigação.
 
+## Ferramentas de código aberto
+
+28 projetos do GitHub adaptados para PHP (Sherlock, Maigret, WhatsMyName, Subfinder, dnstwist, wafw00f, Retire.js, Gitleaks, SpiderFoot, PhoneInfoga, Unfurl e outros). A lista completa, com licença, forma de uso e o que ficou de fora, está em `config/tools.php` e na página **Ferramentas**.
+
+Os dados convertidos ficam em `resources/oss/` e mantêm a licença de origem: `nomes-whatsmyname.json` e trabalhos derivados dele, CC BY-SA 4.0; `subdominios-abandonados.json`, CC BY 4.0; `tecnologias.json`, `nomes-sherlock-maigret.json`, `segredos.json` e `diretorio.json`, MIT; `bibliotecas.json`, Apache-2.0; `firewalls.json`, BSD-3-Clause; `listas-misp.json` e `emails-descartaveis.txt`, CC0. Das ferramentas GPL foi usada apenas a técnica, sem copiar código. Para atualizar os dados: `bin/importar-dados-github.py`.
+
 ## Componentes de terceiros
 
 DomPDF, libphonenumber-for-php, PDF Parser, Bootstrap, Bootstrap Icons, Chart.js, Cytoscape.js, Tesseract.js, Natural Earth (mapa), Archivo e IBM Plex Mono. Todos de código aberto e servidos localmente, sem CDN.

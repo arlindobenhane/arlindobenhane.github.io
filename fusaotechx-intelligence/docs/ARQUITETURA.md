@@ -112,6 +112,10 @@ tasks/           rotinas invocadas pelo cron   cron/  pontos de entrada CLI
 ### Sem chave
 RDAP (rdap.org) · DNS do servidor e DNS-over-HTTPS (dns.google) · TLS direto · crt.sh · Cert Spotter · Internet Archive · ipwho.is · RIPEstat · Shodan InternetDB · Tor Project · Feodo Tracker · OpenPhish · DroneBL/SpamCop · XposedOrNot · Gravatar · Wikipedia · Wikidata · Wikimedia Commons · GDELT · Crossref · ORCID · GLEIF · DuckDuckGo Instant Answer · GitHub · GitLab · Stack Exchange · Hacker News · Mastodon · Bluesky · DEV · Docker Hub · Medium (RSS) · Pinterest (RSS) · TikTok (oEmbed)
 
+Com as ferramentas de código aberto: IPsum · FireHOL · Phishing.Database · StevenBlack hosts · HackerTarget · urlscan.io · GreyNoise Community · SANS ISC · Hudson Rock · keyserver.ubuntu.com · filtros DNS (Quad9, Cloudflare, OpenDNS, CleanBrowsing, AdGuard) · 1220 sites do catálogo de nomes.
+
+O catálogo de nomes corre em 18 tarefas, com 30 pedidos em paralelo cada. Em cada site onde o nome parece existir é feito um segundo pedido com um nome inventado: se também "existir", o site é ignorado.
+
 ### Com chave gratuita (opcionais)
 VirusTotal · AbuseIPDB · AlienVault OTX · abuse.ch (URLhaus, ThreatFox, MalwareBazaar) · Google Safe Browsing · Shodan · Censys · YouTube Data API · Reddit · GitHub token
 

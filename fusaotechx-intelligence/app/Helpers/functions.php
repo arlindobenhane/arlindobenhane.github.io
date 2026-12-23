@@ -82,6 +82,11 @@ function fmt_bytes(int $bytes): string
     return $bytes . ' GB';
 }
 
+function plural(int $n, string $one, string $many): string
+{
+    return number_format($n, 0, ',', ' ') . ' ' . ($n === 1 ? $one : $many);
+}
+
 function excerpt(?string $text, int $length = 160): string
 {
     $text = trim((string) preg_replace('/\s+/u', ' ', (string) $text));
@@ -140,9 +145,9 @@ function type_label(string $type): string
 function category_label(string $category): string
 {
     return [
-        'ameaca' => 'Ameaça', 'configuracao' => 'Configuração', 'correspondencia' => 'Correspondência', 'dns' => 'DNS', 'exposicao' => 'Exposição', 'extracao' => 'Extração',
+        'alerta' => 'Alerta', 'ameaca' => 'Ameaça', 'autoria' => 'Autoria de código', 'configuracao' => 'Configuração', 'contactos' => 'Contactos', 'contexto' => 'Contexto', 'correspondencia' => 'Correspondência', 'dns' => 'DNS', 'documentos' => 'Documentos', 'exposicao' => 'Exposição', 'extracao' => 'Extração',
         'geolocalizacao' => 'Localização aproximada', 'historico' => 'Histórico', 'manipulacao' => 'Manipulação', 'manual' => 'Verificação manual', 'noticia' => 'Notícia', 'ocr' => 'Texto em imagem (OCR)',
-        'pagina' => 'Página', 'publicacao' => 'Publicação', 'reputacao' => 'Reputação', 'reversa' => 'Pesquisa reversa', 'servicos' => 'Serviços', 'subdominios' => 'Subdomínios', 'tecnico' => 'Dados técnicos', 'validacao' => 'Validação', 'visual' => 'Análise visual',
+        'pagina' => 'Página', 'presenca' => 'Presença em sites', 'publicacao' => 'Publicação', 'reputacao' => 'Reputação', 'reversa' => 'Pesquisa reversa', 'semelhantes' => 'Domínios parecidos', 'servicos' => 'Serviços', 'subdominios' => 'Subdomínios', 'tecnico' => 'Dados técnicos', 'validacao' => 'Validação', 'visual' => 'Análise visual',
     ][$category] ?? ucfirst($category);
 }
 

@@ -39,6 +39,7 @@ final class CollectContext
     }
 
     /**
+     * key junta num só resultado o que vários coletores encontram sob o mesmo título.
      * Campos: title (obrigatório), category, description, data, url, image, assertion, match, severity, source.
      */
     public function finding(array $f): int
@@ -59,7 +60,7 @@ final class CollectContext
             'severity' => $f['severity'] ?? 'none',
             'queried_at' => $this->queriedAt,
         ];
-        $row['fingerprint'] = hash('sha256', implode('|', [$this->collector->slug(), $this->indicator['id'], $row['category'], $row['source_url'] ?? '', $row['title']]));
+        $row['fingerprint'] = hash('sha256', implode('|', [$f['key'] ?? $this->collector->slug(), $this->indicator['id'], $row['category'], $row['source_url'] ?? '', $row['title']]));
         $this->count++;
         $id = DB::insert('findings', $row, true);
         if (!$id) { // repetição da tarefa: atualiza em vez de duplicar

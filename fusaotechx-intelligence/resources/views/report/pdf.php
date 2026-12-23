@@ -18,6 +18,7 @@ $block = static function (array $rows) use ($link) {
             <p class="ft"><?= e($f['title']) ?></p>
             <p class="tags"><?= e(mb_strtoupper(assertion_label($f['assertion']))) ?><?= $f['severity'] !== 'none' ? ' · Severidade ' . e(mb_strtolower(severity_label($f['severity']))) : '' ?><?= $f['match_level'] ? ' · ' . e($f['match_level']) : '' ?> · <?= e(excerpt($f['ivalue'], 60)) ?></p>
             <?php if ($f['description']): ?><p><?= nl2br(e(mb_substr($f['description'], 0, 1200))) ?></p><?php endif ?>
+            <?php $d = in_array($f['category'], ['presenca', 'documentos'], true) ? (json_decode((string) $f['data'], true)['ligacoes'] ?? []) : []; if ($d): ?><p class="src"><?php foreach (array_slice($d, 0, 80, true) as $n => $l) { echo e(excerpt((string) $n, 60)) . ': ' . $link($l) . '<br>'; } ?></p><?php endif ?>
             <p class="src"><?= e($f['source_name']) ?>, consultado em <?= fmt_date($f['queried_at']) ?><?= $f['source_url'] ? ' · ' . $link($f['source_url']) : '' ?></p>
         </div>
     <?php }

@@ -12,7 +12,7 @@ if (!str_ends_with($name, '_test')) {
 }
 $env = tempnam(sys_get_temp_dir(), 'ftx');
 // OUTBOUND_PROXY fictício: garante que nenhum teste resolve nomes nem abre ligações.
-file_put_contents($env, 'APP_KEY=' . base64_encode(str_repeat('k', 32)) . "\nAPP_URL=https://teste.example\nOUTBOUND_PROXY=http://127.0.0.1:9\n");
+file_put_contents($env, 'APP_KEY=' . base64_encode(str_repeat('k', 32)) . "\nAPP_URL=https://teste.example\nOUTBOUND_PROXY=http://127.0.0.1:9\nDB_HOST=$host\nDB_PORT=3306\nDB_NAME=$name\nDB_USER=$user\nDB_PASS=$pass\n");
 Config::loadEnv($env);
 unlink($env);
 date_default_timezone_set('Africa/Maputo');
