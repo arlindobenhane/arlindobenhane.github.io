@@ -24,7 +24,8 @@ final class AuthController
             Response::redirect('login');
         }
         $password = is_string($_POST['password'] ?? null) ? substr($_POST['password'], 0, 1000) : '';
-        if (!Auth::attempt($email, $password)) {
+        // Os teclados de telemóvel acrescentam muitas vezes um espaço ao colar.
+        if (!Auth::attempt($email, $password) && (trim($password) === $password || !Auth::attempt($email, trim($password)))) {
             Audit::log('login.failed', $email);
             Session::flash('error', 'Email ou palavra-passe incorretos.');
             Response::redirect('login');
