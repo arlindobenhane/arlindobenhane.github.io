@@ -13,7 +13,7 @@ final class ReportController
     public function index(): string
     {
         [$w, $p] = Investigation::scope();
-        return View::page('reports', ['title' => 'Reports', 'nav' => 'reports', 'rows' => DB::all("SELECT r.*, i.reference, i.title, u.name FROM reports r JOIN investigations i ON i.id = r.investigation_id LEFT JOIN users u ON u.id = r.user_id WHERE $w ORDER BY r.id DESC LIMIT 200", $p)]);
+        return View::page('reports', ['title' => 'Relatórios', 'nav' => 'reports', 'rows' => DB::all("SELECT r.*, i.reference, i.title, u.name FROM reports r JOIN investigations i ON i.id = r.investigation_id LEFT JOIN users u ON u.id = r.user_id WHERE $w ORDER BY r.id DESC LIMIT 200", $p)]);
     }
 
     public function generate(string $id): string

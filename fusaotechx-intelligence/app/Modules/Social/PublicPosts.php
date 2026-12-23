@@ -36,7 +36,7 @@ final class PublicPosts extends Collector
                 $links[$h] = ($links[$h] ?? 0) + 1;
             }
             $hours[(int) date('G', strtotime($p['date']))]++;
-            $c->finding(['title' => excerpt($p['text'], 120) ?: '(sem texto)', 'category' => 'publicacao', 'assertion' => 'unverified', 'url' => $p['url'], 'image' => $p['image'], 'match' => 'Username idêntico',
+            $c->finding(['title' => excerpt($p['text'], 120) ?: '(sem texto)', 'category' => 'publicacao', 'assertion' => 'unverified', 'url' => $p['url'], 'image' => $p['image'], 'match' => 'Nome de utilizador idêntico',
                 'description' => $p['text'] . "\nPublicado em " . fmt_date($p['date']), 'data' => ['data' => $p['date'], 'hashtags' => $p['tags'], 'ligacoes' => $p['links']]]);
         }
         arsort($tags);
@@ -78,7 +78,7 @@ final class PublicPosts extends Collector
     {
         $a = $c->http->json('https://mastodon.social/api/v1/accounts/lookup?acct=' . rawurlencode($c->value));
         if (empty($a['id'])) {
-            throw new SourceException(SourceException::NO_RESULTS, 'Não existe conta com este username.');
+            throw new SourceException(SourceException::NO_RESULTS, 'Não existe conta com este nome de utilizador.');
         }
         $out = [];
         foreach ($c->http->json("https://mastodon.social/api/v1/accounts/{$a['id']}/statuses?limit=20&exclude_reblogs=true&exclude_replies=true") as $s) {

@@ -105,9 +105,18 @@ function to_json(mixed $value): string
 function status_label(string $status): string
 {
     return [
-        'pending' => 'Pending', 'processing' => 'Processing', 'completed' => 'Completed',
-        'partial' => 'Partially Completed', 'failed' => 'Failed', 'review' => 'Requires Review',
+        'pending' => 'Pendente', 'processing' => 'Em execução', 'completed' => 'Concluída',
+        'partial' => 'Parcialmente concluída', 'failed' => 'Falhou', 'review' => 'Requer revisão',
     ][$status] ?? $status;
+}
+
+/** Texto apresentado para o código de resultado guardado em tasks.outcome. */
+function outcome_label(string $outcome): string
+{
+    return [
+        'OK' => 'RESPONDEU', 'NO RESULTS FOUND' => 'SEM RESULTADOS', 'SOURCE UNAVAILABLE' => 'FONTE INDISPONÍVEL',
+        'API NOT CONFIGURED' => 'API NÃO CONFIGURADA', 'LIMIT REACHED' => 'LIMITE ATINGIDO', 'MANUAL CHECK' => 'VERIFICAÇÃO MANUAL',
+    ][$outcome] ?? $outcome;
 }
 
 function assertion_label(string $assertion): string
@@ -126,6 +135,15 @@ function severity_label(string $severity): string
 function type_label(string $type): string
 {
     return config('indicators.' . $type . '.label', ucfirst($type));
+}
+
+function category_label(string $category): string
+{
+    return [
+        'ameaca' => 'Ameaça', 'configuracao' => 'Configuração', 'correspondencia' => 'Correspondência', 'dns' => 'DNS', 'exposicao' => 'Exposição', 'extracao' => 'Extração',
+        'geolocalizacao' => 'Localização aproximada', 'historico' => 'Histórico', 'manipulacao' => 'Manipulação', 'manual' => 'Verificação manual', 'noticia' => 'Notícia', 'ocr' => 'Texto em imagem (OCR)',
+        'pagina' => 'Página', 'publicacao' => 'Publicação', 'reputacao' => 'Reputação', 'reversa' => 'Pesquisa reversa', 'servicos' => 'Serviços', 'subdominios' => 'Subdomínios', 'tecnico' => 'Dados técnicos', 'validacao' => 'Validação', 'visual' => 'Análise visual',
+    ][$category] ?? ucfirst($category);
 }
 
 function type_icon(string $type): string

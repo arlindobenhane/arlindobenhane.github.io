@@ -16,7 +16,7 @@ final class IntegrationController
             $def += ['row' => $row, 'configured' => IntegrationManager::isConfigured($slug), 'has' => array_keys(IntegrationManager::credentials($slug))];
             $groups[$def['group']][$slug] = $def;
         }
-        return View::page('integrations', ['title' => 'Integrations', 'nav' => 'integrations', 'groups' => $groups]);
+        return View::page('integrations', ['title' => 'Integrações', 'nav' => 'integrations', 'groups' => $groups]);
     }
 
     private function check(string $slug): void

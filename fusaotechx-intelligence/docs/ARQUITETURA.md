@@ -1,6 +1,6 @@
 # Arquitetura técnica — FUSÃOTECHX INTELLIGENCE
 
-*Investigate. Correlate. Understand.*
+*Investigar. Correlacionar. Compreender.*
 
 ## 1. Princípios
 
@@ -8,10 +8,10 @@
 |---|---|
 | Alojamento partilhado cPanel | PHP 8.2+, MySQL/MariaDB, cron. Sem Node, Docker, Redis, root ou processos permanentes. |
 | Sem IA | Interpretação, correlação e análise são regras em PHP (`config/rules.php`, `AnalysisEngine`). Nenhuma chamada a modelos de linguagem. |
-| Nada fictício | Cada consulta termina num estado explícito. Um coletor sem chave regista `API NOT CONFIGURED` e não produz resultados. |
+| Nada fictício | Cada consulta termina num estado explícito. Um coletor sem chave regista `API NÃO CONFIGURADA` e não produz resultados. |
 | Tudo com fonte | `findings`, `relations` e `evidence` têm sempre nome da fonte e data; URL quando existe. |
 | Falha isolada | Uma tarefa = um coletor × um indicador. Uma fonte em baixo não afeta as outras. |
-| Coincidência ≠ relação | Homónimos e usernames iguais geram **hipóteses** na análise, nunca ligações no grafo. |
+| Coincidência ≠ relação | Homónimos e nomes de utilizador iguais geram **hipóteses** na análise, nunca ligações no grafo. |
 
 ## 2. Componentes
 
@@ -42,9 +42,9 @@
 | Investigation Engine | `app/Engines/InvestigationEngine.php` |
 | OSINT Engine | `app/Engines/OsintEngine.php` + `CollectorRegistry` |
 | AI Analysis Engine | `app/Engines/AnalysisEngine.php` — **motor de regras**, por exigência do requisito "zero IA" |
-| Image Intelligence | `app/Modules/Image/*`, `app/Services/ImageAnalyzer.php`, OCR no browser |
+| Análise de imagens | `app/Modules/Image/*`, `app/Services/ImageAnalyzer.php`, OCR no browser |
 | Email / Phone / Domain / IP / Social / Threat / Document | `app/Modules/{Email,Phone,Domain,Ip,Username,Social,Threat,Document,Url,Name}` |
-| Digital Evidence Manager | `app/Services/EvidenceManager.php` |
+| Evidências digitais Manager | `app/Services/EvidenceManager.php` |
 | Correlation Engine | `app/Engines/CorrelationEngine.php` |
 | Reporting Engine | `app/Engines/ReportingEngine.php` (DomPDF) |
 | Task Scheduler | `app/Services/TaskScheduler.php`, `cron/worker.php` |
@@ -62,15 +62,15 @@
 
 ### Estados
 
-`Pending → Processing → Completed | Partially Completed | Failed | Requires Review`
+`Pendente → Em execução → Concluída | Parcialmente concluída | Falhou | Requer revisão`
 
-- **Partially Completed**: pelo menos uma fonte falhou ou atingiu o limite (a interface mostra `PARTIAL INVESTIGATION`). Uma API sem chave não torna a investigação parcial: aparece como lacuna na análise.
-- **Requires Review**: existe pelo menos um alerta de severidade alta por confirmar.
+- **Parcialmente concluída**: pelo menos uma fonte falhou ou atingiu o limite (a interface mostra `INVESTIGAÇÃO PARCIAL`). Uma API sem chave não torna a investigação parcial: aparece como lacuna na análise.
+- **Requer revisão**: existe pelo menos um alerta de severidade alta por confirmar.
 - **Failed**: todas as consultas falharam.
 
 ### Resultado de cada consulta
 
-`OK` · `NO RESULTS FOUND` · `SOURCE UNAVAILABLE` · `API NOT CONFIGURED` · `LIMIT REACHED` · `MANUAL CHECK`
+`OK` · `SEM RESULTADOS` · `FONTE INDISPONÍVEL` · `API NÃO CONFIGURADA` · `LIMITE ATINGIDO` · `VERIFICAÇÃO MANUAL`
 
 ## 4. Modelo de dados
 
@@ -92,7 +92,7 @@ Esquema completo em [`database/database.sql`](../database/database.sql). Elimina
 | FACTO CONFIRMADO | `fact` | Resposta direta de fonte autoritativa sobre o indicador (DNS, RDAP, certificado, hash). |
 | INDÍCIO | `indication` | Resultado técnico que exige interpretação (reputação, ELA). |
 | HIPÓTESE | `hypothesis` | Só produzida pela análise, sempre com a base indicada. |
-| NÃO VERIFICADO | `unverified` | Resultado de pesquisa cuja ligação ao alvo não está demonstrada (homónimos, usernames). |
+| NÃO VERIFICADO | `unverified` | Resultado de pesquisa cuja ligação ao alvo não está demonstrada (homónimos, nomes de utilizador). |
 
 ## 5. Diretórios
 
@@ -127,7 +127,7 @@ VirusTotal · AbuseIPDB · AlienVault OTX · abuse.ch (URLhaus, ThreatFox, Malwa
 | OCR | O alojamento partilhado não tem Tesseract | Tesseract.js corre **no browser do investigador**; a imagem não sai da plataforma |
 | Reconhecimento de objetos/ambientes | Exige um modelo de visão, ou seja IA | Não implementado. Há análise de cor, luz, nitidez e um campo de observações visuais do analista |
 | Pesquisa reversa de imagem | Não existe API gratuita geral | Correspondência exata no Wikimedia Commons; comparação com a biblioteca interna; ligação temporária assinada para TinEye, Google Lens e Bing, só por ação explícita |
-| Instagram, X | Sem API pública gratuita de perfis | Ligação para verificação manual, marcada `MANUAL CHECK` |
+| Instagram, X | Sem API pública gratuita de perfis | Ligação para verificação manual, marcada `VERIFICAÇÃO MANUAL` |
 | Histórico DNS | Dados passivos são comerciais | Via AlienVault OTX (chave gratuita) |
 | DKIM | O seletor não é publicado | Testam-se seletores comuns; ausência **não** é apresentada como "sem DKIM" |
 | Localização por IP | Imprecisa por natureza | Rotulada "aproximada", nunca associada a uma pessoa |

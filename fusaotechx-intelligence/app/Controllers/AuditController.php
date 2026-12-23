@@ -16,7 +16,7 @@ final class AuditController
         $w = $q === '' ? '1=1' : '(action LIKE ? OR target LIKE ? OR user_email LIKE ? OR ip LIKE ?)';
         $p = $q === '' ? [] : [$like, $like, $like, $like];
         $total = (int) DB::val("SELECT COUNT(*) FROM audit_logs WHERE $w", $p);
-        return View::page('audit', ['title' => 'Audit Logs', 'nav' => 'audit', 'q' => $q, 'page' => $page, 'total' => $total, 'pages' => max(1, (int) ceil($total / 50)), 'rows' => DB::all("SELECT * FROM audit_logs WHERE $w ORDER BY id DESC LIMIT 50 OFFSET " . ($page - 1) * 50, $p)]);
+        return View::page('audit', ['title' => 'Registo de auditoria', 'nav' => 'audit', 'q' => $q, 'page' => $page, 'total' => $total, 'pages' => max(1, (int) ceil($total / 50)), 'rows' => DB::all("SELECT * FROM audit_logs WHERE $w ORDER BY id DESC LIMIT 50 OFFSET " . ($page - 1) * 50, $p)]);
     }
 
     public function verify(): string

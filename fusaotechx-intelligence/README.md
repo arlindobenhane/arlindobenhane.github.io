@@ -1,12 +1,12 @@
 # FUSÃOTECHX INTELLIGENCE
 
-**Investigate. Correlate. Understand.**
+**Investigar. Correlacionar. Compreender.**
 
-Plataforma web de investigação digital em fontes abertas (OSINT), da FusãoTechX Mz. Recebe nomes, emails, telefones, usernames, domínios, IPs, URLs, imagens e documentos; escolhe as fontes, executa as consultas, cruza os resultados e produz um relatório PDF em que tudo tem origem indicada.
+Plataforma web de investigação digital em fontes abertas (OSINT), da FusãoTechX Mz. Recebe nomes, emails, telefones, nomes de utilizador, domínios, IPs, URLs, imagens e documentos; escolhe as fontes, executa as consultas, cruza os resultados e produz um relatório PDF em que tudo tem origem indicada.
 
 - Funciona em alojamento partilhado com cPanel: PHP 8.2+, MySQL 8 ou MariaDB 10.4+, cron.
 - Não usa inteligência artificial nem serviços pagos. A análise é um motor de regras em PHP.
-- Não inventa resultados. Fontes sem chave mostram `API NOT CONFIGURED`; fontes em baixo mostram `SOURCE UNAVAILABLE`.
+- Não inventa resultados. Fontes sem chave mostram `API NÃO CONFIGURADA`; fontes em baixo mostram `FONTE INDISPONÍVEL`.
 
 ## Documentação
 

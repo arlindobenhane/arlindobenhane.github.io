@@ -95,7 +95,7 @@ final class WebSearch extends Collector
             return ['Brave Search', array_map(static fn ($x) => ['title' => strip_tags($x['title'] ?? ''), 'url' => $x['url'] ?? '', 'text' => strip_tags(html_entity_decode($x['description'] ?? '')), 'date' => $x['page_age'] ?? null,
                 'image' => self::abs($x['thumbnail']['src'] ?? null)], $images ? ($r['results'] ?? []) : ($r['web']['results'] ?? []))];
         }
-        throw new SourceException(SourceException::NOT_CONFIGURED, 'Configure o SearXNG (gratuito) ou a Brave Search em Integrations para ativar a pesquisa web.');
+        throw new SourceException(SourceException::NOT_CONFIGURED, 'Configure o SearXNG (gratuito) ou a Brave Search em Integrações para ativar a pesquisa web.');
     }
 
     private static function abs(?string $u): ?string

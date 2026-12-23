@@ -29,7 +29,7 @@ final class IpLookups extends Collector
 
     private function geo(CollectContext $c, string $ip): void
     {
-        $url = "https://ipwho.is/$ip";
+        $url = "https://ipwho.is/$ip?lang=pt-BR";
         $r = $c->http->json($url, ['ttl' => 86400]);
         if (empty($r['success'])) {
             throw new SourceException(SourceException::UNAVAILABLE, 'ipwho.is: ' . ($r['message'] ?? 'pedido recusado') . '.');

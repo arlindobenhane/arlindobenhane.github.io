@@ -15,14 +15,14 @@ final class InvestigationController
     {
         $q = Request::str('q', '', 120);
         $status = Request::str('status');
-        return View::page('investigations/index', ['title' => 'My Investigations', 'nav' => 'investigations', 'q' => $q, 'status' => $status] + Investigation::search($q, $status, Request::int('page', 1)));
+        return View::page('investigations/index', ['title' => 'As minhas investigações', 'nav' => 'investigations', 'q' => $q, 'status' => $status] + Investigation::search($q, $status, Request::int('page', 1)));
     }
 
     public function create(): string
     {
         $old = $_SESSION['_old'] ?? [];
         unset($_SESSION['_old']);
-        return View::page('investigations/create', ['title' => 'New Investigation', 'nav' => 'new', 'old' => $old]);
+        return View::page('investigations/create', ['title' => 'Nova investigação', 'nav' => 'new', 'old' => $old]);
     }
 
     public function store(): string
@@ -107,7 +107,7 @@ final class InvestigationController
         Response::json([
             'ran' => $ran, 'status' => $inv['status'], 'label' => status_label($inv['status']), 'progress' => (int) $inv['progress'],
             'findings' => (int) DB::val('SELECT COUNT(*) FROM findings WHERE investigation_id = ?', [$id]),
-            'tasks' => array_map(static fn ($t) => ['id' => (int) $t['id'], 'status' => $t['status'], 'outcome' => $t['outcome'], 'message' => $t['message'], 'source' => $t['source'], 'value' => excerpt($t['value'], 60)], self::tasks((int) $id)),
+            'tasks' => array_map(static fn ($t) => ['id' => (int) $t['id'], 'status' => $t['status'], 'outcome' => $t['outcome'] ? outcome_label($t['outcome']) : null, 'message' => $t['message'], 'source' => $t['source'], 'value' => excerpt($t['value'], 60)], self::tasks((int) $id)),
         ]);
     }
 

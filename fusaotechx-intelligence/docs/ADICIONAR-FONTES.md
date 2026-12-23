@@ -38,7 +38,7 @@ final class ExemploIp extends Collector
 ```
 
 - `$c->http` trata de cache, limites, registo e proteção SSRF. Não use cURL diretamente.
-- Erros HTTP tornam-se `SOURCE UNAVAILABLE` ou `LIMIT REACHED`; 404 torna-se `NO RESULTS FOUND`. Não os capture sem motivo.
+- Erros HTTP tornam-se `FONTE INDISPONÍVEL` ou `LIMITE ATINGIDO`; 404 torna-se `SEM RESULTADOS`. Não os capture sem motivo.
 - `relate()` exige explicação. Não crie relações a partir de nomes iguais.
 - `$c->discover('domain', $valor, $motivo)` propõe expansão. Só domínios, IPs e URLs são aceites.
 
@@ -51,11 +51,11 @@ Em `app/Engines/CollectorRegistry.php` acrescente `new ExemploIp()`. Em `config/
 Acrescente a definição em `config/integrations.php` (campos, limite diário e função de teste) e, no coletor:
 
 ```php
-$cred = IntegrationManager::require('exemplo');   // sem chave: API NOT CONFIGURED
+$cred = IntegrationManager::require('exemplo');   // sem chave: API NÃO CONFIGURADA
 $r = $c->http->json($url, ['integration' => 'exemplo', 'headers' => ['X-Key' => $cred['key']]]);
 ```
 
-O formulário aparece sozinho em Integrations.
+O formulário aparece sozinho em Integrações.
 
 ## 4. Teste
 

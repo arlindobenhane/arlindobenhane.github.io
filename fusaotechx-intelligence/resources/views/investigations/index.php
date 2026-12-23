@@ -1,4 +1,4 @@
-<div class="head"><div><h1>My Investigations</h1><p><?= $total ?> <?= $total === 1 ? 'investigação' : 'investigações' ?><?= $q !== '' ? ' para "' . e($q) . '"' : '' ?></p></div></div>
+<div class="head"><div><h1>As minhas investigações</h1><p><?= $total ?> <?= $total === 1 ? 'investigação' : 'investigações' ?><?= $q !== '' ? ' para "' . e($q) . '"' : '' ?></p></div></div>
 <form class="filters"><input class="form-control" type="search" name="q" value="<?= e($q) ?>" placeholder="Título, referência ou indicador" aria-label="Procurar">
     <select class="form-select" name="status" aria-label="Estado"><option value="">Todos os estados</option><?php foreach (['pending', 'processing', 'completed', 'partial', 'review', 'failed'] as $s): ?><option value="<?= $s ?>"<?= $status === $s ? ' selected' : '' ?>><?= status_label($s) ?></option><?php endforeach ?></select><button class="btn btn-ghost">Filtrar</button></form>
 <section class="panel flush">

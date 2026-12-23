@@ -5,10 +5,10 @@ $nav = $nav ?? '';
 $w = Auth::canWrite();
 $adm = Auth::isAdmin();
 $menu = [
-    [['overview', '', 'Overview', 'bi-grid-1x2', true], ['new', 'investigations/new', 'New Investigation', 'bi-plus-lg', $w], ['investigations', 'investigations', 'My Investigations', 'bi-folder2-open', true], ['search', 'search', 'OSINT Search', 'bi-search', $w]],
-    [['image', 'module/image', 'Image Intelligence', 'bi-image', $w], ['email', 'module/email', 'Email Intelligence', 'bi-envelope', $w], ['phone', 'module/phone', 'Phone Intelligence', 'bi-telephone', $w], ['domain', 'module/domain', 'Domain Intelligence', 'bi-globe2', $w], ['ip', 'module/ip', 'IP Intelligence', 'bi-hdd-network', $w], ['social', 'module/social', 'Social Media Intelligence', 'bi-people', $w], ['threat', 'module/threat', 'Threat Intelligence', 'bi-shield-exclamation', $w]],
-    [['evidence', 'evidence', 'Digital Evidence', 'bi-archive', true], ['graph', 'graph', 'Relationship Graph', 'bi-share', true], ['assistant', 'assistant', 'AI Assistant', 'bi-list-check', true], ['reports', 'reports', 'Reports', 'bi-file-earmark-pdf', true]],
-    [['integrations', 'integrations', 'Integrations', 'bi-plug', $adm], ['settings', 'settings', 'Settings', 'bi-gear', true], ['audit', 'audit', 'Audit Logs', 'bi-journal-text', $adm]],
+    [['overview', '', 'Visão geral', 'bi-grid-1x2', true], ['new', 'investigations/new', 'Nova investigação', 'bi-plus-lg', $w], ['investigations', 'investigations', 'As minhas investigações', 'bi-folder2-open', true], ['search', 'search', 'Pesquisa OSINT', 'bi-search', $w]],
+    [['image', 'module/image', 'Análise de imagens', 'bi-image', $w], ['email', 'module/email', 'Análise de emails', 'bi-envelope', $w], ['phone', 'module/phone', 'Análise de telefones', 'bi-telephone', $w], ['domain', 'module/domain', 'Análise de domínios', 'bi-globe2', $w], ['ip', 'module/ip', 'Análise de IPs', 'bi-hdd-network', $w], ['social', 'module/social', 'Análise de redes sociais', 'bi-people', $w], ['threat', 'module/threat', 'Análise de ameaças', 'bi-shield-exclamation', $w]],
+    [['evidence', 'evidence', 'Evidências digitais', 'bi-archive', true], ['graph', 'graph', 'Grafo de relações', 'bi-share', true], ['assistant', 'assistant', 'Assistente de análise', 'bi-list-check', true], ['reports', 'reports', 'Relatórios', 'bi-file-earmark-pdf', true]],
+    [['integrations', 'integrations', 'Integrações', 'bi-plug', $adm], ['settings', 'settings', 'Definições', 'bi-gear', true], ['audit', 'audit', 'Registo de auditoria', 'bi-journal-text', $adm]],
 ];
 ?>
 <!DOCTYPE html>

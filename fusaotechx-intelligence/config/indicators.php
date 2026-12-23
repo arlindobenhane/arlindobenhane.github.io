@@ -4,7 +4,7 @@ return [
     'name'         => ['label' => 'Nome', 'icon' => 'bi-person', 'placeholder' => 'Nome completo', 'pivot' => false],
     'email'        => ['label' => 'Email', 'icon' => 'bi-envelope', 'placeholder' => 'nome@dominio.co.mz', 'pivot' => false],
     'phone'        => ['label' => 'Telefone', 'icon' => 'bi-telephone', 'placeholder' => '+258 84 000 0000', 'pivot' => false],
-    'username'     => ['label' => 'Username', 'icon' => 'bi-at', 'placeholder' => 'utilizador123', 'pivot' => false],
+    'username'     => ['label' => 'Nome de utilizador', 'icon' => 'bi-at', 'placeholder' => 'utilizador123', 'pivot' => false],
     'url'          => ['label' => 'URL', 'icon' => 'bi-link-45deg', 'placeholder' => 'https://dominio.com/pagina', 'pivot' => true],
     'domain'       => ['label' => 'Domínio', 'icon' => 'bi-globe2', 'placeholder' => 'dominio.co.mz', 'pivot' => true],
     'ip'           => ['label' => 'Endereço IP', 'icon' => 'bi-hdd-network', 'placeholder' => '8.8.8.8 ou 2001:db8::1', 'pivot' => true],

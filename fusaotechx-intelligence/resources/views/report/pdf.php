@@ -42,7 +42,7 @@ td { padding: 4px 6px 4px 0; border-bottom: 1px solid #dcdee6; vertical-align: t
 .mono { font-family: "DejaVu Sans Mono"; font-size: 6.6pt; }
 </style></head><body>
 <div class="cover">
-    <div class="band"><b>FUSÃOTECHX INTELLIGENCE</b><br><span>Investigate. Correlate. Understand.</span></div>
+    <div class="band"><b>FUSÃOTECHX INTELLIGENCE</b><br><span>Investigar. Correlacionar. Compreender.</span></div>
     <p class="muted">Relatório de investigação digital</p>
     <h1><?= e($i['title']) ?></h1>
     <table class="meta">
@@ -51,7 +51,7 @@ td { padding: 4px 6px 4px 0; border-bottom: 1px solid #dcdee6; vertical-align: t
         <tr><td>Investigador</td><td><?= e($i['author']) ?></td></tr>
         <tr><td>Início</td><td><?= fmt_date($i['created_at']) ?></td></tr>
         <tr><td>Relatório emitido</td><td><?= date('d/m/Y H:i') ?></td></tr>
-        <tr><td>Estado</td><td><?= e(status_label($i['status'])) ?><?= $partial ? ' · PARTIAL INVESTIGATION' : '' ?></td></tr>
+        <tr><td>Estado</td><td><?= e(status_label($i['status'])) ?><?= $partial ? ' · INVESTIGAÇÃO PARCIAL' : '' ?></td></tr>
     </table>
     <p class="foot"><?= e(Settings::get('org_name')) ?><br><?= e(Settings::get('report_footer')) ?></p>
 </div>
@@ -61,7 +61,7 @@ td { padding: 4px 6px 4px 0; border-bottom: 1px solid #dcdee6; vertical-align: t
 <p><strong>Finalidade ou base declarada:</strong> <?= e($i['legal_basis'] ?: 'não indicada') ?></p>
 <h3>Resumo</h3>
 <p><?= e($a['summary'] ?? 'A análise ainda não foi executada.') ?></p>
-<?php if ($partial): ?><p class="notice"><strong>PARTIAL INVESTIGATION.</strong> Uma ou mais fontes não responderam. Consulte a secção Limitações.</p><?php endif ?>
+<?php if ($partial): ?><p class="notice"><strong>INVESTIGAÇÃO PARCIAL.</strong> Uma ou mais fontes não responderam. Consulte a secção Limitações.</p><?php endif ?>
 
 <h2>2. Metodologia</h2>
 <p>A plataforma consulta fontes públicas e APIs autorizadas segundo regras fixas, sem recurso a inteligência artificial. Cada consulta fica registada com data, fonte e desfecho. As afirmações são classificadas em facto confirmado (resposta direta de fonte autoritativa), indício (resultado técnico que exige interpretação), hipótese (dedução com base indicada) e não verificado (ligação ao alvo não demonstrada).</p>
@@ -76,7 +76,7 @@ td { padding: 4px 6px 4px 0; border-bottom: 1px solid #dcdee6; vertical-align: t
 
 <h2>4. Fontes consultadas</h2>
 <table><tr><th>Fonte</th><th>Desfecho</th><th>Consultas</th><th>Última</th></tr>
-<?php foreach ($sources as $s): ?><tr><td><?= e($s['source_name']) ?></td><td><?= e($s['outcome']) ?></td><td><?= (int) $s['n'] ?></td><td><?= fmt_date($s['last_at']) ?></td></tr><?php endforeach ?></table>
+<?php foreach ($sources as $s): ?><tr><td><?= e($s['source_name']) ?></td><td><?= e(outcome_label($s['outcome'])) ?></td><td><?= (int) $s['n'] ?></td><td><?= fmt_date($s['last_at']) ?></td></tr><?php endforeach ?></table>
 
 <h2>5. Indicadores de ameaça e alertas</h2>
 <?php $block($threat) ?>
@@ -105,7 +105,7 @@ td { padding: 4px 6px 4px 0; border-bottom: 1px solid #dcdee6; vertical-align: t
 
 <h2>11. Limitações</h2>
 <?php $list($a['gaps'] ?? []) ?>
-<p>A ausência de resultados numa fonte não prova que o elemento não exista. A localização por IP é aproximada. Nomes e usernames iguais não identificam uma pessoa.</p>
+<p>A ausência de resultados numa fonte não prova que o elemento não exista. A localização por IP é aproximada. Nomes e nomes de utilizador iguais não identificam uma pessoa.</p>
 
 <h2>12. Conclusões</h2>
 <h3>Contradições</h3><?php $list($a['contradictions'] ?? []) ?>

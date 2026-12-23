@@ -29,7 +29,7 @@ final class DashboardController
             }
         }
         return View::page('dashboard', [
-            'title' => 'Overview', 'nav' => 'overview',
+            'title' => 'Visão geral', 'nav' => 'overview',
             'by' => $by, 'total' => array_sum($by), 'days' => $days, 'points' => $points,
             'indicators' => $count('indicators'), 'evidence' => $count('evidence'),
             'alerts' => DB::all("SELECT f.id, f.title, f.severity, f.source_name, f.created_at, n.value, i.id inv, i.reference FROM findings f JOIN investigations i ON i.id = f.investigation_id LEFT JOIN indicators n ON n.id = f.indicator_id

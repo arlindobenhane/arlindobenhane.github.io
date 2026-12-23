@@ -12,7 +12,7 @@ final class GraphController
     {
         $options = Investigation::options();
         $id = Request::int('inv', (int) ($options[0]['id'] ?? 0));
-        return View::page('graph', ['title' => 'Relationship Graph', 'nav' => 'graph', 'options' => $options, 'inv' => $id ? Investigation::find($id) : null, 'wide' => true]);
+        return View::page('graph', ['title' => 'Grafo de relações', 'nav' => 'graph', 'options' => $options, 'inv' => $id ? Investigation::find($id) : null, 'wide' => true]);
     }
 
     public function data(string $id): string

@@ -74,7 +74,7 @@ class SourceClient
         throw match (true) {
             $r->status === 404 => new SourceException(SourceException::NO_RESULTS, 'A fonte não tem registo deste indicador.'),
             $r->status === 429 => new SourceException(SourceException::LIMIT, 'A fonte atingiu o limite de consultas (HTTP 429).', true),
-            in_array($r->status, [401, 403], true) => new SourceException(SourceException::UNAVAILABLE, "A fonte recusou o acesso (HTTP {$r->status})." . (!empty($o['integration']) ? ' Verifique a chave em Integrations.' : '')),
+            in_array($r->status, [401, 403], true) => new SourceException(SourceException::UNAVAILABLE, "A fonte recusou o acesso (HTTP {$r->status})." . (!empty($o['integration']) ? ' Verifique a chave em Integrações.' : '')),
             $r->status >= 500 => new SourceException(SourceException::UNAVAILABLE, "A fonte está com erro (HTTP {$r->status}).", true),
             default => new SourceException(SourceException::UNAVAILABLE, "A fonte respondeu com HTTP {$r->status}."),
         };
@@ -198,7 +198,9 @@ class SourceClient
                 CURLE_COULDNT_RESOLVE_HOST => 'o nome não resolve',
                 CURLE_COULDNT_CONNECT => 'ligação recusada',
                 CURLE_SSL_CONNECT_ERROR, CURLE_SSL_CACERT, CURLE_SSL_PEER_CERTIFICATE => 'erro de certificado TLS',
-                default => curl_strerror($errno),
+                CURLE_RECV_ERROR, CURLE_SEND_ERROR, CURLE_GOT_NOTHING, CURLE_PARTIAL_FILE => 'a ligação foi interrompida',
+                CURLE_TOO_MANY_REDIRECTS => 'demasiados redirecionamentos',
+                default => "erro de rede n.º $errno",
             };
             throw new SourceException(SourceException::UNAVAILABLE, "Sem resposta de {$p['host']}: $why.", true);
         }

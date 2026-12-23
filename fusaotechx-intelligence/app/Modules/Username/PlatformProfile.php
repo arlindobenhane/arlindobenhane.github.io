@@ -6,7 +6,7 @@ namespace App\Modules\Username;
 use App\Engines\{CollectContext, Collector};
 use App\Services\{HttpResult, IndicatorParser, IntegrationManager, SourceException};
 
-/** Perfis públicos por username, através de APIs ou feeds oficiais. Uma tarefa por plataforma. */
+/** Perfis públicos por nome de utilizador, através de APIs ou feeds oficiais. Uma tarefa por plataforma. */
 final class PlatformProfile extends Collector
 {
     private array $def;
@@ -21,7 +21,7 @@ final class PlatformProfile extends Collector
     public function source(): string { return $this->def['name']; }
 
     /**
-     * api: URL ({u} = username) · parse: devolve null se não existir, ou [url, nome, bio, imagem, extra, ligações]
+     * api: URL ({u} = nome de utilizador) · parse: devolve null se não existir, ou [url, nome, bio, imagem, extra, ligações]
      * accept: códigos HTTP que nesta API significam "não existe"
      */
     public static function platforms(): array
@@ -89,7 +89,7 @@ final class PlatformProfile extends Collector
     {
         $u = !empty($this->def['lower']) ? strtolower($c->value) : $c->value;
         if (isset($this->def['filter']) && !preg_match($this->def['filter'], $u)) {
-            $c->none('O formato deste username não é possível na plataforma.');
+            $c->none('O formato deste nome de utilizador não é possível na plataforma.');
             return;
         }
         $o = ['ttl' => 21600, 'accept' => $this->def['accept'] ?? [], 'headers' => ['Accept' => 'application/json, application/rss+xml;q=0.9, */*;q=0.5'] + (isset($this->def['headers']) ? $this->def['headers']() : [])];
@@ -101,7 +101,7 @@ final class PlatformProfile extends Collector
         $url = is_callable($this->def['api']) ? $this->def['api'](rawurlencode($u), $cred) : str_replace('{u}', rawurlencode($u), $this->def['api']);
         $p = $this->def['parse']($c->http->get($url, $o), $u);
         if (!$p) {
-            $c->none('Não existe perfil público com este username.');
+            $c->none('Não existe perfil público com este nome de utilizador.');
             return;
         }
         self::record($c, $this->def['name'], $p);
@@ -114,13 +114,13 @@ final class PlatformProfile extends Collector
         $lines = [];
         foreach ($extra as $k => $v) {
             $v = is_array($v) ? implode('; ', $v) : (string) $v;
-            $lines[] = ucfirst(str_replace('_', ' ', (string) $k)) . ': ' . (in_array($k, ['criado'], true) ? fmt_date($v, 'd/m/Y') : $v);
+            $lines[] = ucfirst(strtr((string) $k, ['_' => ' ', 'publicacoes' => 'publicações', 'repositorios' => 'repositórios', 'reputacao' => 'reputação', 'email_publico' => 'email público', 'ultima' => 'última'])) . ': ' . (in_array($k, ['criado'], true) ? fmt_date($v, 'd/m/Y') : $v);
         }
-        $c->finding(['title' => $platform . ': ' . ($p['name'] ?: $c->value), 'category' => 'perfil', 'assertion' => 'unverified', 'url' => $p['url'], 'image' => $p['image'] ?: null, 'match' => $p['match'] ?? 'Username idêntico',
+        $c->finding(['title' => $platform . ': ' . ($p['name'] ?: $c->value), 'category' => 'perfil', 'assertion' => 'unverified', 'url' => $p['url'], 'image' => $p['image'] ?: null, 'match' => $p['match'] ?? 'Nome de utilizador idêntico',
             'description' => trim(excerpt($p['bio'], 600) . "\n" . implode("\n", $lines) . ($links ? "\nLigações publicadas: " . implode(', ', $links) : '')),
             'data' => ['plataforma' => $platform, 'username' => $c->value, 'nome_publico' => $p['name'], 'ligacoes' => $links] + $extra]);
         $e = $c->entity('profile', $p['url'], ['plataforma' => $platform, 'nome' => $p['name']]);
-        $c->relate($c->self(), $e, 'username usado em', "Existe um perfil público com este username em $platform. Não prova que pertença ao alvo.", $p['url'], 'indication', $platform);
+        $c->relate($c->self(), $e, 'nome de utilizador usado em', "Existe um perfil público com este nome de utilizador em $platform. Não prova que pertença ao alvo.", $p['url'], 'indication', $platform);
         foreach (array_slice($p['proofs'] ?? [], 0, 15) as $l) {
             $c->relate($e, $c->entity('profile', $l), 'prova criptográfica', 'O titular publicou no Keybase uma prova assinada de que controla esta conta.', $p['url'], 'fact', $platform);
         }

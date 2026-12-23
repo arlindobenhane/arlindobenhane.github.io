@@ -132,7 +132,7 @@ final class IndicatorParser
     {
         $v = ltrim($v, '@');
         if (!preg_match('/^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,38}[A-Za-z0-9_-])?$/', $v)) {
-            throw new InvalidArgumentException('O username só pode ter letras, números, ponto, hífen e sublinhado (até 40 caracteres).');
+            throw new InvalidArgumentException('O nome de utilizador só pode ter letras, números, ponto, hífen e sublinhado (até 40 caracteres).');
         }
         return $v;
     }

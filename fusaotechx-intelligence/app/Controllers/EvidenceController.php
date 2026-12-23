@@ -20,7 +20,7 @@ final class EvidenceController
         }
         $page = max(1, Request::int('page', 1));
         $total = (int) DB::val("SELECT COUNT(*) FROM evidence e JOIN investigations i ON i.id = e.investigation_id WHERE $w", $p);
-        return View::page('evidence/index', ['title' => 'Digital Evidence', 'nav' => 'evidence', 'q' => $q, 'page' => $page, 'total' => $total, 'pages' => max(1, (int) ceil($total / 40)),
+        return View::page('evidence/index', ['title' => 'Evidências digitais', 'nav' => 'evidence', 'q' => $q, 'page' => $page, 'total' => $total, 'pages' => max(1, (int) ceil($total / 40)),
             'rows' => DB::all("SELECT e.*, i.reference FROM evidence e JOIN investigations i ON i.id = e.investigation_id WHERE $w ORDER BY e.id DESC LIMIT 40 OFFSET " . ($page - 1) * 40, $p)]);
     }
 

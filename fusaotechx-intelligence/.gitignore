@@ -6,3 +6,4 @@
 !/storage/**/.gitkeep
 !/storage/.htaccess
 .phpunit.*
+/.hostinger/

@@ -2,7 +2,7 @@
 $n = static fn ($k) => (int) ($by[$k] ?? 0);
 $late = !$lastCron || strtotime($lastCron) < time() - 600;
 ?>
-<div class="head"><div><h1>Overview</h1></div></div>
+<div class="head"><div><h1>Visão geral</h1></div></div>
 <?php if ($late && \App\Core\Auth::isAdmin()): ?><div class="notice warn">O cron ainda não correu<?= $lastCron ? ' desde ' . fmt_date($lastCron) : '' ?>. As investigações avançam apenas com a página aberta. <a href="<?= url('settings#manutencao') ?>">Ver como configurar</a></div><?php endif ?>
 <div class="tally">
     <a href="<?= url('investigations') ?>"><b class="num"><?= $total ?></b>Investigações</a>

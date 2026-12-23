@@ -1,5 +1,5 @@
 <?php use App\Services\Settings as S; $adm = \App\Core\Auth::isAdmin(); $roles = ['admin' => 'Administrador', 'investigator' => 'Investigador', 'viewer' => 'Leitura']; ?>
-<div class="head"><h1>Settings</h1></div>
+<div class="head"><h1>Definições</h1></div>
 <div class="cols">
 <?php if ($adm): ?><form class="panel c7" method="post" action="<?= url('settings') ?>"><?= csrf_field() ?><h2>Plataforma</h2>
     <div class="field"><label class="form-label" for="org">Organização nos relatórios</label><input class="form-control" id="org" name="org_name" value="<?= e(S::get('org_name')) ?>"></div>

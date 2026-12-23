@@ -10,7 +10,7 @@ final class SettingsController
 {
     public function index(): string
     {
-        return View::page('settings', ['title' => 'Settings', 'nav' => 'settings',
+        return View::page('settings', ['title' => 'Definições', 'nav' => 'settings',
             'users' => Auth::isAdmin() ? DB::all('SELECT id, name, email, role, is_active, last_login_at FROM users ORDER BY id') : [],
             'cron' => (string) DB::val("SELECT value FROM settings WHERE name = 'cron_last_run'"),
             'backups' => Auth::isAdmin() ? array_map(static fn ($f) => ['name' => basename($f), 'size' => filesize($f), 'date' => date('Y-m-d H:i:s', filemtime($f))], array_reverse(glob(storage_path('backups/*.sql.gz')) ?: [])) : []]);

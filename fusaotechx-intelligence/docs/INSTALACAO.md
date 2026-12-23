@@ -50,7 +50,7 @@ No fim, o instalador bloqueia-se. Para reinstalar, apague `storage/installed.loc
 
 ## 6. Cron
 
-Em **Cron Jobs**, acrescente as duas linhas (os caminhos exatos aparecem em *Settings → Automação*):
+Em **Cron Jobs**, acrescente as duas linhas (os caminhos exatos aparecem em *Definições → Automação*):
 
 ```
 * * * * * php /home/CONTA/fusaotechx-intelligence/cron/worker.php >/dev/null 2>&1
@@ -65,10 +65,10 @@ A primeira faz avançar as investigações com o browser fechado. A segunda faz 
 
 ## 7. Verificar
 
-1. Inicie sessão e abra **New Investigation**.
+1. Inicie sessão e abra **Nova investigação**.
 2. Investigue o seu próprio domínio.
 3. Em **Plano e fontes** veja o que respondeu.
-4. Em **Integrations**, guarde as chaves que tiver e use **Testar ligação**.
+4. Em **Integrações**, guarde as chaves que tiver e use **Testar ligação**.
 
 ## Resolução de problemas
 
@@ -76,14 +76,14 @@ A primeira faz avançar as investigações com o browser fechado. A segunda faz 
 |---|---|
 | Página em branco ou erro 500 | Versão do PHP ou extensão em falta. Veja `storage/logs/php.log` |
 | Erro 404 em todas as páginas menos a inicial | `mod_rewrite` inativo ou `.htaccess` não carregado (ficheiro oculto) |
-| Todas as fontes com `SOURCE UNAVAILABLE` | O alojamento bloqueia ligações de saída. Peça ao suporte para abrir a porta 443 |
+| Todas as fontes com `FONTE INDISPONÍVEL` | O alojamento bloqueia ligações de saída. Peça ao suporte para abrir a porta 443 |
 | Upload recusado | Aumente `upload_max_filesize` e `post_max_size` em MultiPHP INI Editor |
 | Memória esgotada em imagens grandes ou relatórios | `memory_limit` de 256M |
 | WHOIS indisponível | Porta 43 bloqueada; o RDAP continua a funcionar |
 
 ## Atualizar
 
-1. Em *Settings*, crie uma cópia e descarregue-a.
+1. Em *Definições*, crie uma cópia e descarregue-a.
 2. Extraia a nova versão sobre a anterior. O pacote não contém `.env` nem dados, por isso não os substitui.
 
 ## Cópias de segurança

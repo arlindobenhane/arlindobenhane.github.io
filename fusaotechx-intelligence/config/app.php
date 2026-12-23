@@ -3,7 +3,7 @@ use App\Core\Config;
 
 return [
     'name' => 'FUSÃOTECHX INTELLIGENCE',
-    'slogan' => 'Investigate. Correlate. Understand.',
+    'slogan' => 'Investigar. Correlacionar. Compreender.',
     'owner' => 'FusãoTechX Mz',
     'version' => '1.0.0',
     'url' => rtrim((string) Config::env('APP_URL', ''), '/'),

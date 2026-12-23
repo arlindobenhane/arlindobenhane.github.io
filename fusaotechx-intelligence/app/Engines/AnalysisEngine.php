@@ -67,7 +67,7 @@ final class AnalysisEngine
         $off = count($this->outcomes(SourceException::NOT_CONFIGURED));
         $pl = static fn (int $n, string $one, string $many) => $n . ' ' . ($n === 1 ? $one : $many);
 
-        $s = 'A investigação partiu de ' . $pl(count($in), 'indicador', 'indicadores') . ' (' . implode(', ', array_unique(array_map(static fn ($i) => mb_strtolower(type_label($i['type'])), $in))) . ')'
+        $s = 'A investigação partiu de ' . $pl(count($in), 'indicador', 'indicadores') . ' (' . implode(', ', array_unique(array_map(static fn ($i) => strtr(mb_strtolower(type_label($i['type'])), ['endereço ip' => 'endereço IP', 'url' => 'URL']), $in))) . ')'
             . ($found ? ' e expandiu-se a ' . $pl($found, 'indicador técnico descoberto', 'indicadores técnicos descobertos') : '') . '. ';
         $parts = [$answered ? $pl($answered, 'devolveu resultados', 'devolveram resultados') : 'nenhuma devolveu resultados'];
         if ($empty) {
@@ -116,14 +116,14 @@ final class AnalysisEngine
         }
         foreach ($names as $n => $platforms) {
             if (count($platforms) > 1) {
-                $out[] = ['text' => 'Os perfis em ' . implode(', ', $platforms) . ' podem pertencer à mesma pessoa.', 'basis' => 'Partilham o username e o nome público "' . mb_convert_case($n, MB_CASE_TITLE) . '". Não é prova: ambos podem ser copiados.', 'strength' => 'moderada'];
+                $out[] = ['text' => 'Os perfis em ' . implode(', ', $platforms) . ' podem pertencer à mesma pessoa.', 'basis' => 'Partilham o nome de utilizador e o nome público "' . mb_convert_case($n, MB_CASE_TITLE) . '". Não é prova: ambos podem ser copiados.', 'strength' => 'moderada'];
             }
         }
         $inputNames = array_column(array_filter($this->indicators, static fn ($i) => $i['type'] === 'name'), 'value');
         foreach ($inputNames as $in) {
             foreach (array_keys($names) as $n) {
                 if (\App\Modules\Name\WebSearch::match($in, (string) $n) === 'Exata no título ou excerto') {
-                    $out[] = ['text' => "O username investigado pode ser usado por $in.", 'basis' => 'O nome público do perfil em ' . implode(', ', $names[$n]) . ' coincide com o nome fornecido. Confirme por outro elemento.', 'strength' => 'moderada'];
+                    $out[] = ['text' => "O nome de utilizador investigado pode ser usado por $in.", 'basis' => 'O nome público do perfil em ' . implode(', ', $names[$n]) . ' coincide com o nome fornecido. Confirme por outro elemento.', 'strength' => 'moderada'];
                 }
             }
         }
@@ -151,7 +151,7 @@ final class AnalysisEngine
         }
         $profiles = $this->find('perfil', 'username');
         if ($profiles) {
-            $out[] = ['text' => count($profiles) . ' perfis públicos com o username pesquisado.', 'basis' => 'Os usernames não são exclusivos de uma pessoa entre plataformas diferentes.'];
+            $out[] = ['text' => count($profiles) . ' perfis públicos com o nome de utilizador pesquisado.', 'basis' => 'Os nomes de utilizador não são exclusivos de uma pessoa entre plataformas diferentes.'];
         }
         $pages = array_filter($this->findings, static fn ($f) => in_array($f['category'], ['pagina', 'noticia', 'documento', 'imagem'], true));
         if ($pages) {
@@ -186,7 +186,7 @@ final class AnalysisEngine
             }
         }
         if (count($names) > 1) {
-            $out[] = ['text' => 'O mesmo username aparece com nomes públicos diferentes.', 'basis' => implode('; ', $names) . '. É provável que se trate de pessoas distintas.'];
+            $out[] = ['text' => 'O mesmo nome de utilizador aparece com nomes públicos diferentes.', 'basis' => implode('; ', $names) . '. É provável que se trate de pessoas distintas.'];
         }
         foreach ($this->find('registo', 'domain') as $f) {
             $created = strtotime((string) ($f['d']['criado'] ?? ''));
@@ -225,7 +225,7 @@ final class AnalysisEngine
         }
         $types = array_column($this->indicators, 'type');
         if ($types === ['name'] || array_unique($types) === ['name']) {
-            $out[] = ['text' => 'Só foi fornecido um nome', 'basis' => 'Sem um segundo elemento (email, organização, localidade, username) não é possível distinguir homónimos.', 'outcome' => null];
+            $out[] = ['text' => 'Só foi fornecido um nome', 'basis' => 'Sem um segundo elemento (email, organização, localidade, nome de utilizador) não é possível distinguir homónimos.', 'outcome' => null];
         }
         return $out;
     }
@@ -250,7 +250,7 @@ final class AnalysisEngine
                 $local = strtok(strstr($i['value'], '@', true), '+');
                 $role = array_filter($this->findings, static fn ($f) => $f['ivalue'] === $i['value'] && !empty($f['d']['funcional']));
                 if (!$role && !in_array($local, $have, true) && preg_match('/^[a-z0-9][a-z0-9._-]{4,38}$/', $local)) {
-                    $out[] = ['type' => 'username', 'value' => $local, 'why' => 'Parte local do email. Muitas pessoas reutilizam-na como username, mas a coincidência não prova identidade.'];
+                    $out[] = ['type' => 'username', 'value' => $local, 'why' => 'Parte local do email. Muitas pessoas reutilizam-na como nome de utilizador, mas a coincidência não prova identidade.'];
                 }
             }
         }

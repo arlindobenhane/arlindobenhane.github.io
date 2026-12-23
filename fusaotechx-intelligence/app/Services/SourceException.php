@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-/** Falha controlada de uma fonte. O $outcome é o texto apresentado ao investigador. */
+/** Falha controlada de uma fonte. O $outcome é o código guardado; outcome_label() dá o texto apresentado. */
 final class SourceException extends \RuntimeException
 {
     public const OK = 'OK';

@@ -9,6 +9,12 @@ use App\Services\{FileStore, ImageAnalyzer, SourceException};
 
 final class ImageCollectors extends Collector
 {
+    private const EXIF_LABELS = [
+        'Make' => 'Fabricante', 'Model' => 'Modelo', 'LensModel' => 'Objetiva', 'Software' => 'Software', 'DateTime' => 'Última alteração', 'DateTimeOriginal' => 'Data da captura',
+        'DateTimeDigitized' => 'Data da digitalização', 'OffsetTimeOriginal' => 'Fuso horário', 'Artist' => 'Autor', 'Copyright' => 'Direitos de autor', 'ImageDescription' => 'Descrição',
+        'UserComment' => 'Comentário', 'ExposureTime' => 'Tempo de exposição', 'FNumber' => 'Abertura', 'ISOSpeedRatings' => 'ISO', 'FocalLength' => 'Distância focal', 'Orientation' => 'Orientação', 'GPS' => 'Coordenadas GPS',
+    ];
+
     public const VARIANTS = ['technical' => 'Análise técnica local', 'compare' => 'Biblioteca interna', 'forensics' => 'Análise forense local', 'visual' => 'Medição visual local', 'commons' => 'Wikimedia Commons (SHA-1)', 'reverse' => 'Pesquisa reversa'];
 
     public function __construct(private string $variant)
@@ -35,7 +41,7 @@ final class ImageCollectors extends Collector
         $exif = ImageAnalyzer::exif($f['path']);
         if ($exif) {
             $c->finding(['title' => 'Metadados EXIF: ' . trim(($exif['Make'] ?? '') . ' ' . ($exif['Model'] ?? '')), 'category' => 'metadados', 'assertion' => 'fact',
-                'description' => implode("\n", array_map(static fn ($k, $v) => "$k: $v", array_keys($exif), $exif)) . "\nOs metadados podem ser editados: confirme-os com outras fontes.", 'data' => $exif]);
+                'description' => implode("\n", array_map(static fn ($k, $v) => (self::EXIF_LABELS[$k] ?? $k) . ": $v", array_keys($exif), $exif)) . "\nOs metadados podem ser editados: confirme-os com outras fontes.", 'data' => $exif]);
             if (isset($exif['GPS'])) {
                 [$lat, $lon] = array_map('floatval', explode(',', $exif['GPS']));
                 $c->finding(['title' => "Coordenadas gravadas na imagem: {$exif['GPS']}", 'category' => 'geolocalizacao', 'assertion' => 'indication', 'url' => "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=15/$lat/$lon",
@@ -46,7 +52,7 @@ final class ImageCollectors extends Collector
         }
         $prov = ImageAnalyzer::provenance($f['path']);
         if ($prov) {
-            $c->finding(['title' => 'Marcas de proveniência e edição', 'category' => 'metadados', 'assertion' => 'fact', 'description' => implode("\n", array_map(static fn ($k, $v) => "$k: $v", array_keys($prov), $prov)), 'data' => $prov]);
+            $c->finding(['title' => 'Marcas de proveniência e edição', 'category' => 'metadados', 'assertion' => 'fact', 'description' => implode("\n", array_map(static fn ($k, $v) => (self::EXIF_LABELS[$k] ?? $k) . ": $v", array_keys($prov), $prov)), 'data' => $prov]);
         }
         $all = strtolower(to_json([$exif, $prov]));
         if (preg_match('/trainedalgorithmicmedia|midjourney|stable diffusion|dall-?e|"png: (?:parameters|prompt|workflow)"|adobe firefly/', $all)) {

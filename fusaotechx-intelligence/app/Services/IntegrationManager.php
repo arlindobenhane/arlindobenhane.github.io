@@ -50,7 +50,7 @@ final class IntegrationManager
     {
         if (!self::isConfigured($slug)) {
             $name = config("integrations.$slug.name", $slug);
-            throw new SourceException(SourceException::NOT_CONFIGURED, "$name: configure a chave em Integrations para ativar esta fonte.");
+            throw new SourceException(SourceException::NOT_CONFIGURED, "$name: configure a chave em Integrações para ativar esta fonte.");
         }
         return self::credentials($slug);
     }
@@ -103,7 +103,7 @@ final class IntegrationManager
             $message = config("integrations.$slug.test")($cred, new SourceClient());
             $ok = true;
         } catch (SourceException $e) {
-            $message = $e->outcome . ' — ' . $e->getMessage();
+            $message = outcome_label($e->outcome) . ' — ' . $e->getMessage();
         }
         DB::q(
             'INSERT INTO integrations (slug, last_test_at, last_test_ok, last_test_message) VALUES (?, NOW(), ?, ?)
