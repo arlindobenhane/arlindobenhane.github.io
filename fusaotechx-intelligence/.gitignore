@@ -1,0 +1,8 @@
+/vendor/
+/.env
+/dist/
+/storage/**
+!/storage/**/
+!/storage/**/.gitkeep
+!/storage/.htaccess
+.phpunit.*
