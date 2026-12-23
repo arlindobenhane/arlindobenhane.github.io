@@ -129,10 +129,10 @@ class SourceClient
     }
 
     /**
-     * Muitos pedidos GET em paralelo a hosts escolhidos pela aplicação (catálogos e DNS), nunca a URLs do utilizador.
+     * Muitos pedidos em paralelo (POST quando há corpo) a hosts escolhidos pela aplicação (catálogos e DNS), nunca a URLs do utilizador.
      * Não segue redirecionamentos. Um pedido sem resposta devolve null.
      *
-     * @param array<array-key,array{0:string,1?:array<string,string>}> $requests chave => [url, cabeçalhos]
+     * @param array<array-key,array{0:string,1?:array<string,string>,2?:?string}> $requests chave => [url, cabeçalhos, corpo]
      * @return array<array-key,HttpResult|null>
      */
     public function multi(array $requests, int $timeout = 9, int $max = 600_000, int $parallel = 30): array
@@ -146,7 +146,7 @@ class SourceClient
         do {
             while ($queue && count($live) < $parallel) {
                 $key = array_key_first($queue);
-                [$url, $headers] = $queue[$key] + [1 => []];
+                [$url, $headers, $post] = $queue[$key] + [1 => [], 2 => null];
                 unset($queue[$key]);
                 $state = (object) ['key' => $key, 'url' => $url, 'headers' => [], 'body' => ''];
                 $ch = curl_init($url);
@@ -163,6 +163,9 @@ class SourceClient
                         if (str_contains($line, ':')) {
                             [$k, $v] = explode(':', $line, 2);
                             $state->headers[strtolower(trim($k))] = trim($v);
+                            if (strcasecmp(trim($k), 'set-cookie') === 0) {
+                                $state->headers['cookies'] = ltrim(($state->headers['cookies'] ?? '') . '; ' . trim(strtok($v, ';')), '; ');
+                            }
                         }
                         return strlen($line);
                     },
@@ -171,6 +174,9 @@ class SourceClient
                         return strlen($state->body) > $max ? 0 : strlen($chunk);
                     },
                 ]);
+                if ($post !== null) {
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
+                }
                 curl_multi_add_handle($mh, $ch);
                 $live[spl_object_id($ch)] = [$ch, $state];
             }

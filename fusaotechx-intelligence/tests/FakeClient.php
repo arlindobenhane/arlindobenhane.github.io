@@ -10,7 +10,7 @@ final class FakeClient extends SourceClient
 {
     public array $calls = [];
 
-    /** @param array<string,array|string|int> $routes prefixo => JSON, corpo de texto ou código HTTP */
+    /** @param array<string,array|string|int|\Closure> $routes prefixo => JSON, corpo de texto, código HTTP ou função(corpo, url) */
     public function __construct(public array $routes = [])
     {
     }
@@ -21,6 +21,7 @@ final class FakeClient extends SourceClient
         foreach ($this->routes as $prefix => $r) {
             if (str_starts_with($url, (string) $prefix)) {
                 return match (true) {
+                    $r instanceof \Closure => new HttpResult(200, [], $r((string) $body, $url)),
                     is_int($r) => new HttpResult($r, [], ''),
                     is_array($r) => new HttpResult(200, ['content-type' => 'application/json'], json_encode($r)),
                     default => new HttpResult(200, ['content-type' => 'text/html'], $r),
@@ -34,7 +35,7 @@ final class FakeClient extends SourceClient
     {
         return array_map(function ($r) {
             try {
-                return $this->send($r[0], 'GET', null, []);
+                return $this->send($r[0], isset($r[2]) ? 'POST' : 'GET', $r[2] ?? null, []);
             } catch (SourceException) {
                 return null;
             }

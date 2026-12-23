@@ -237,4 +237,21 @@ final class InvestigationTest extends TestCase
         }
         self::assertStringNotContainsString('AKIAQ3EGR7Z5XK2MNP4T', implode('', DB::q('SELECT CONCAT(description, IFNULL(data, "")) FROM findings WHERE investigation_id = ?', [$id])->fetchAll(\PDO::FETCH_COLUMN)));
     }
+
+    public function testRegisteredSitesNeedCounterproofAndNeverUseRecovery(): void
+    {
+        $id = $this->run_([['email', 'ana@example.org']], new FakeClient([
+            'https://www.plurk.com/' => static fn ($b) => str_contains($b, 'ana%40example.org') ? 'True' : 'False',
+            'https://replit.com/' => ['exists' => true],
+            'https://sm-prod2.any.do/' => ['user_exists' => false],
+            'https://forum.kodi.tv/index.php' => 'var my_post_key = "abc123";',
+            'https://forum.kodi.tv/xmlhttp.php' => static fn ($b) => str_contains($b, 'my_post_key=abc123') && str_contains($b, 'ana%40') ? '{"errors":["email address that is already in use by another member."]}' : 'true',
+        ]));
+        $f = DB::one("SELECT title, description FROM findings WHERE investigation_id = ? AND category = 'contas'", [$id]);
+        self::assertSame('Email com conta em 2 sites', $f['title']);
+        self::assertStringContainsString('Plurk', $f['description']);
+        self::assertStringContainsString('Fóruns: Kodi', $f['description']);
+        self::assertStringNotContainsString('Replit', strstr($f['description'], 'Cada site', true));
+        self::assertDoesNotMatchRegularExpression('/recover|forgot|reset/i', file_get_contents(base_path('config/email_sites.php')));
+    }
 }

@@ -58,7 +58,7 @@ return [
         // Email
         ['for' => 'email', 'priority' => 5, 'run' => ['email.syntax', 'email.auth'], 'why' => 'Validar o endereço e a configuração de correio do domínio.'],
         ['for' => 'email', 'priority' => 20, 'run' => ['email.exposure', 'email.gravatar', 'web.search', 'web.links'], 'why' => 'Procurar exposições conhecidas, perfil público e menções.'],
-        ['for' => 'email', 'priority' => 22, 'run' => ['email.github', 'contact.pgp', 'contact.infostealer', 'contact.dorks'], 'why' => 'Procurar código assinado, chaves de cifra e computadores infetados associados ao endereço.'],
+        ['for' => 'email', 'priority' => 22, 'run' => ['email.sites', 'email.github', 'contact.pgp', 'contact.infostealer', 'contact.dorks'], 'why' => 'Procurar contas registadas com o endereço, código assinado, chaves de cifra e computadores infetados associados ao endereço.'],
         ['for' => 'email', 'priority' => 20, 'if' => static fn ($v) => !Rules::isFreeMail($emailDomain($v)), 'run' => ['threat.openphish'],
             'why' => 'O domínio é próprio: verifica-se também a sua reputação.'],
 

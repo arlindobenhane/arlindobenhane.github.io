@@ -42,6 +42,8 @@ A página **Ferramentas** mostra as ferramentas de código aberto que a platafor
 
 Na procura por nome de utilizador, "sem resposta conclusiva" quer dizer que o site bloqueou ou limitou o pedido. Não significa que o perfil não existe.
 
+Na pesquisa por email, a verificação do Holehe pergunta a vários sites se o endereço já tem conta. O email é enviado a esses sites, mas o titular não recebe nenhuma mensagem. A recuperação de palavra-passe não é usada, porque avisa o titular. Os sites consultados estão em `config/email_sites.php`.
+
 ## Imagens
 
 São extraídos metadados, coordenadas, hashes, sinais de edição e características visuais. A plataforma **não reconhece objetos nem pessoas**: escreva o que observa nas observações da evidência.

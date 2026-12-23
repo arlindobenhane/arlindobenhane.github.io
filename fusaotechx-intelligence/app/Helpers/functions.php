@@ -145,7 +145,7 @@ function type_label(string $type): string
 function category_label(string $category): string
 {
     return [
-        'alerta' => 'Alerta', 'ameaca' => 'Ameaça', 'autoria' => 'Autoria de código', 'configuracao' => 'Configuração', 'contactos' => 'Contactos', 'contexto' => 'Contexto', 'correspondencia' => 'Correspondência', 'dns' => 'DNS', 'documentos' => 'Documentos', 'exposicao' => 'Exposição', 'extracao' => 'Extração',
+        'alerta' => 'Alerta', 'ameaca' => 'Ameaça', 'autoria' => 'Autoria de código', 'configuracao' => 'Configuração', 'contactos' => 'Contactos', 'contas' => 'Contas', 'contexto' => 'Contexto', 'correspondencia' => 'Correspondência', 'dns' => 'DNS', 'documentos' => 'Documentos', 'exposicao' => 'Exposição', 'extracao' => 'Extração',
         'geolocalizacao' => 'Localização aproximada', 'historico' => 'Histórico', 'manipulacao' => 'Manipulação', 'manual' => 'Verificação manual', 'noticia' => 'Notícia', 'ocr' => 'Texto em imagem (OCR)',
         'pagina' => 'Página', 'presenca' => 'Presença em sites', 'publicacao' => 'Publicação', 'reputacao' => 'Reputação', 'reversa' => 'Pesquisa reversa', 'semelhantes' => 'Domínios parecidos', 'servicos' => 'Serviços', 'subdominios' => 'Subdomínios', 'tecnico' => 'Dados técnicos', 'validacao' => 'Validação', 'visual' => 'Análise visual',
     ][$category] ?? ucfirst($category);
