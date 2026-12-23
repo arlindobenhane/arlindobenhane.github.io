@@ -1,0 +1,14 @@
+<?php $isImg = $slug === 'image'; $back = $slug === 'search' ? 'search' : "module/$slug"; ?>
+<div class="head"><div><h1><?= e($m['title']) ?></h1><p><?= e($m['lead']) ?></p></div></div>
+<div class="cols">
+    <form class="panel c7" method="post" action="<?= url('investigations') ?>" enctype="multipart/form-data" data-busy><?= csrf_field() ?><input type="hidden" name="back" value="<?= e($back) ?>">
+        <?php if ($isImg): ?><label class="drop mb-3"><i class="bi bi-image" aria-hidden="true"></i>Escolha ou arraste imagens<br><span class="small">JPG, PNG, WEBP ou GIF, até <?= fmt_bytes(config('app.upload_max')) ?> cada</span><input type="file" name="files[]" multiple required accept=".jpg,.jpeg,.png,.webp,.gif"><ul></ul></label>
+        <?php else: ?><div class="field"><label class="form-label" for="v"><?= e($m['label']) ?></label><div class="d-flex gap-2 flex-wrap flex-sm-nowrap">
+            <?php if (count($m['types']) > 1): ?><select class="form-select" name="type[]" style="max-width:190px" aria-label="Tipo"><?php foreach ($m['types'] as $t): ?><option value="<?= $t ?>"<?= ($old['type'][0] ?? '') === $t ? ' selected' : '' ?>><?= $t === 'auto' ? 'Reconhecer tipo' : e(type_label($t)) ?></option><?php endforeach ?></select><?php else: ?><input type="hidden" name="type[]" value="<?= $m['types'][0] ?>"><?php endif ?>
+            <input class="form-control" id="v" name="value[]" required autocomplete="off" value="<?= e(is_string($old['value'][0] ?? null) ? $old['value'][0] : '') ?>" placeholder="<?= e(config('indicators.' . ($m['types'][0] === 'auto' ? 'domain' : $m['types'][0]) . '.placeholder')) ?>"></div></div><?php endif ?>
+        <?php require base_path('resources/views/partials/purpose.php') ?>
+        <button class="btn btn-main"><?= $isImg ? 'Analisar imagens' : 'Pesquisar' ?></button></form>
+    <section class="panel c5"><h2>Fontes deste módulo</h2><ul class="rows small"><?php foreach ($sources as $s => $on): ?><li style="padding:6px 0"><div class="line"><span><?= e($s) ?></span><span class="<?= $on ? 'faint' : 'tag medium' ?>"><?= $on ? 'Ativa' : 'API NOT CONFIGURED' ?></span></div></li><?php endforeach ?></ul></section>
+</div>
+<?php if (!empty($gallery)): ?><section class="panel mb-3"><h2>Imagens analisadas</h2><div class="shots"><?php foreach ($gallery as $g): ?><figure><a href="<?= url("investigations/{$g['inv']}#resultados") ?>"><img src="<?= url('media/file/' . $g['id']) ?>" alt="<?= e($g['original_name']) ?>" loading="lazy"></a><figcaption><?= e(excerpt($g['original_name'], 40)) ?><br><span class="faint"><?= e($g['reference']) ?></span></figcaption></figure><?php endforeach ?></div></section><?php endif ?>
+<section class="panel flush"><div class="panel-h"><h2>Resultados recentes</h2></div><?php if (!$findings): ?><div class="empty">Ainda não há resultados deste módulo.</div><?php else: foreach ($findings as $f) { require base_path('resources/views/partials/finding.php'); } endif ?></section>

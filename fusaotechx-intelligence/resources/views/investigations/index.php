@@ -1,0 +1,10 @@
+<div class="head"><div><h1>My Investigations</h1><p><?= $total ?> <?= $total === 1 ? 'investigação' : 'investigações' ?><?= $q !== '' ? ' para "' . e($q) . '"' : '' ?></p></div></div>
+<form class="filters"><input class="form-control" type="search" name="q" value="<?= e($q) ?>" placeholder="Título, referência ou indicador" aria-label="Procurar">
+    <select class="form-select" name="status" aria-label="Estado"><option value="">Todos os estados</option><?php foreach (['pending', 'processing', 'completed', 'partial', 'review', 'failed'] as $s): ?><option value="<?= $s ?>"<?= $status === $s ? ' selected' : '' ?>><?= status_label($s) ?></option><?php endforeach ?></select><button class="btn btn-ghost">Filtrar</button></form>
+<section class="panel flush">
+<?php if (!$rows): ?><div class="empty"><?= $q || $status ? 'Nenhuma investigação corresponde ao filtro.' : 'Ainda não há investigações.' ?></div>
+<?php else: ?><div class="scroll-x"><table class="tbl"><thead><tr><th>Investigação</th><th>Indicadores</th><th>Estado</th><th>Resultados</th><th>Alertas</th><th>Investigador</th><th>Data</th></tr></thead><tbody>
+<?php foreach ($rows as $r): ?><tr><td><a href="<?= url('investigations/' . $r['id']) ?>"><?= e($r['title']) ?></a><br><span class="small faint"><?= e($r['reference']) ?></span></td>
+<td class="text-nowrap"><?php foreach (array_filter(explode(',', (string) $r['types'])) as $t): ?><i class="bi <?= type_icon($t) ?> me-1" title="<?= e(type_label($t)) ?>"></i><?php endforeach ?></td>
+<td><span class="tag <?= e($r['status']) ?>"><?= e(status_label($r['status'])) ?></span></td><td class="num"><?= (int) $r['findings'] ?></td><td class="num"><?= $r['alerts'] ? '<span class="tag high">' . (int) $r['alerts'] . '</span>' : '0' ?></td><td class="small"><?= e($r['author']) ?></td><td class="small muted text-nowrap"><?= fmt_date($r['created_at']) ?></td></tr><?php endforeach ?></tbody></table></div><?php endif ?></section>
+<?php require base_path('resources/views/partials/pager.php') ?>

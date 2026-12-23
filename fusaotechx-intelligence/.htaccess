@@ -1,0 +1,11 @@
+# A forma recomendada é apontar o domínio para a pasta public/.
+# Este ficheiro protege a instalação quando isso não é possível: tudo passa por public/.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

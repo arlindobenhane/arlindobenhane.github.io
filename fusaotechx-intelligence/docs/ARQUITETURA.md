@@ -57,16 +57,16 @@
 3. `config/rules.php` determina os coletores de cada tipo. Cada par gera uma linha em `tasks`; a chave única `(indicator_id, collector)` impede duplicações.
 4. O cron (1×/minuto) e a página aberta executam tarefas. A reserva é um `UPDATE … LIMIT 1` atómico, portanto os dois podem correr em paralelo.
 5. Tarefas presas há mais de 5 minutos voltam à fila; falhas transitórias são repetidas até 3 vezes com espera crescente.
-6. Indicadores técnicos descobertos (domínio de um email, IP de um domínio) geram novas tarefas até à profundidade configurada. **Dados de pessoas nunca são expandidos automaticamente**: são apresentados como sugestão.
+6. Indicadores técnicos descobertos (domínio de um email, IP de um domínio) geram novas tarefas até à profundidade configurada (2 por omissão: email → domínio → IP). **Dados de pessoas nunca são expandidos automaticamente**: são apresentados como sugestão.
 7. Sem tarefas pendentes: correlação → análise → estado final → relatório PDF automático.
 
 ### Estados
 
 `Pending → Processing → Completed | Partially Completed | Failed | Requires Review`
 
-- **Partially Completed**: pelo menos uma fonte falhou ou não está configurada (a interface mostra `PARTIAL INVESTIGATION`).
+- **Partially Completed**: pelo menos uma fonte falhou ou atingiu o limite (a interface mostra `PARTIAL INVESTIGATION`). Uma API sem chave não torna a investigação parcial: aparece como lacuna na análise.
 - **Requires Review**: existe pelo menos um alerta de severidade alta por confirmar.
-- **Failed**: nenhuma tarefa produziu resposta.
+- **Failed**: todas as consultas falharam.
 
 ### Resultado de cada consulta
 
@@ -103,7 +103,7 @@ app/Engines      orquestração            app/Services  serviços partilhados
 app/Modules      um coletor por fonte    app/Middleware autenticação, CSRF, permissões
 config/          app, regras, integrações     database/  esquema SQL
 public/          ÚNICA pasta exposta     resources/views  vistas
-routes/          tabela de rotas         storage/     evidências, relatórios, logs, cache (privado)
+routes/          tabela de rotas         storage/     carregamentos, evidências, relatórios, logs, cache (privado)
 tasks/           rotinas invocadas pelo cron   cron/  pontos de entrada CLI
 ```
 
@@ -141,3 +141,8 @@ Reconhecimento facial · localização de pessoas por telefone · acesso a conta
 ## 9. Segurança
 
 Argon2id/bcrypt · sessões `HttpOnly`/`SameSite` com regeneração · CSRF em todos os POST · prepared statements reais · escape por omissão nas vistas + CSP sem scripts inline · limites por IP e por conta · credenciais de API em AES-256-GCM · uploads validados por conteúdo, renomeados e fora da raiz pública · proteção SSRF em URLs fornecidos (IPs privados bloqueados, redirecionamentos revalidados) · imagens externas servidas por proxy para não expor o IP do investigador · auditoria encadeada por hash · retenção e cópias de segurança por cron.
+
+
+Os ficheiros carregados ficam em `storage/evidence`, e não em `public/uploads`, para que nunca possam ser abertos ou executados diretamente pelo servidor web. São entregues por `MediaController`, que confirma as permissões.
+
+`OUTBOUND_PROXY` no `.env` encaminha os pedidos por um proxy HTTP, quando o alojamento o exige. Nesse caso o proxy passa a ser responsável por bloquear endereços internos, e o WHOIS (porta 43) deixa de estar disponível.

@@ -1,0 +1,42 @@
+# FUSÃOTECHX INTELLIGENCE
+
+**Investigate. Correlate. Understand.**
+
+Plataforma web de investigação digital em fontes abertas (OSINT), da FusãoTechX Mz. Recebe nomes, emails, telefones, usernames, domínios, IPs, URLs, imagens e documentos; escolhe as fontes, executa as consultas, cruza os resultados e produz um relatório PDF em que tudo tem origem indicada.
+
+- Funciona em alojamento partilhado com cPanel: PHP 8.2+, MySQL 8 ou MariaDB 10.4+, cron.
+- Não usa inteligência artificial nem serviços pagos. A análise é um motor de regras em PHP.
+- Não inventa resultados. Fontes sem chave mostram `API NOT CONFIGURED`; fontes em baixo mostram `SOURCE UNAVAILABLE`.
+
+## Documentação
+
+| Documento | Para quem |
+|---|---|
+| [Instalação no cPanel](docs/INSTALACAO.md) | Quem instala |
+| [Manual do utilizador](docs/MANUAL.md) | Investigadores e administradores |
+| [Arquitetura e limitações](docs/ARQUITETURA.md) | Programadores |
+| [Acrescentar uma fonte](docs/ADICIONAR-FONTES.md) | Programadores |
+
+## Instalação rápida
+
+1. Obtenha `dist/fusaotechx-intelligence.zip` com `bin/build-release.sh` (exige Composer).
+2. Carregue e extraia no cPanel, e aponte o domínio para a pasta `public`.
+3. Abra `https://o-seu-dominio/install.php`.
+
+## Desenvolvimento
+
+```bash
+composer install
+php -S 127.0.0.1:8000 -t public bin/dev-router.php
+FTX_TEST_DB="localhost;ftx_test;utilizador;palavra-passe" vendor/bin/phpunit
+```
+
+Os testes apagam a base indicada e recusam nomes que não terminem em `_test`. Nenhum teste acede à rede.
+
+## Utilização responsável
+
+A plataforma consulta apenas informação pública ou APIs autorizadas. Não faz reconhecimento facial, não localiza pessoas por telefone, não acede a contas privadas e não contorna autenticação nem CAPTCHA. Em Moçambique, tenha em conta, entre outras, a Lei das Transações Eletrónicas (Lei n.º 3/2017) e o direito constitucional à reserva da vida privada. Confirme os requisitos legais aplicáveis a cada investigação.
+
+## Componentes de terceiros
+
+DomPDF, libphonenumber-for-php, PDF Parser, Bootstrap, Bootstrap Icons, Chart.js, Cytoscape.js, Tesseract.js, Natural Earth (mapa), Archivo e IBM Plex Mono. Todos de código aberto e servidos localmente, sem CDN.

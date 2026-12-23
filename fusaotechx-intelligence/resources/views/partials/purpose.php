@@ -1,0 +1,4 @@
+<div class="field"><label class="form-label" for="purpose">Finalidade</label>
+    <select class="form-select" id="purpose" name="purpose" required><option value="">Escolher</option>
+    <?php foreach (['Investigação oficial autorizada', 'Resposta a incidente de segurança', 'Prevenção de fraude', 'Verificação dos meus próprios dados', 'Avaliação contratada pelo titular', 'Investigação jornalística de interesse público', 'Formação com dados autorizados'] as $o): ?><option<?= ($old['purpose'] ?? '') === $o ? ' selected' : '' ?>><?= $o ?></option><?php endforeach ?></select></div>
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="accept" name="accept" value="1" required><label class="form-check-label small" for="accept">Estou autorizado a investigar estes elementos e respeito a legislação aplicável. Esta declaração fica registada.</label></div>
